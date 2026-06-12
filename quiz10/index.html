@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Islamic Ethics & Virtues Quest</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Kids Edu Theme -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght=300..700&family=Nunito:ital,wght=0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+    .game-gradient {
+      background: linear-gradient(135deg, #FFFEF0 0%, #FFF5D6 50%, #E6F9FF 100%);
+    }
+    /* Bounce Animation for Buttons */
+    .btn-bounce {
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-bounce:hover {
+      transform: scale(1.05) translateY(-2px);
+    }
+    .btn-bounce:active {
+      transform: scale(0.95) translateY(1px);
+    }
+    /* Custom shake animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake-anim {
+      animation: shake 0.3s ease-in-out 2;
+    }
+    /* Overlay Sparkle */
+    .sparkle {
+      pointer-events: none;
+      position: absolute;
+      animation: floatUp 1.2s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.5); opacity: 1; }
+      100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="game-gradient min-h-screen text-slate-800 select-none overflow-x-hidden relative">
+
+  <!-- Background Canvas for Fireworks & Ribbons -->
+  <canvas id="celebrationCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- Sound Synth Engine Toggle & Audio Controls -->
+  <div class="fixed top-4 right-4 z-40 flex items-center space-x-2 bg-white/90 backdrop-blur shadow-lg rounded-full px-4 py-2 border border-amber-200">
+    <button onclick="toggleMusic()" class="text-amber-500 hover:text-amber-600 transition focus:outline-none" title="Mute/Unmute Music">
+      <i id="musicIcon" class="fas fa-volume-up text-xl"></i>
+    </button>
+    <div class="flex flex-col">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">Music / Muzik</span>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.5" oninput="changeVolume(this.value)" class="w-16 h-1 bg-amber-200 rounded-lg appearance-none cursor-pointer">
+    </div>
+  </div>
+
+  <!-- Header & Back Button (Unified) -->
+  <div id="headerBar" class="hidden max-w-6xl mx-auto px-4 pt-4 flex justify-between items-center relative z-10">
+    <button onclick="confirmExitToMenu()" class="btn-bounce bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-full px-5 py-2.5 shadow-md flex items-center space-x-2 border-b-4 border-rose-700">
+      <i class="fas fa-home"></i>
+      <div class="text-left leading-none">
+        <div class="text-xs font-semibold">BACK TO MENU</div>
+        <div class="text-[9px] opacity-90 font-medium">MENU UTAMA</div>
+      </div>
+    </button>
+    <div class="flex items-center space-x-3 bg-emerald-500 text-white font-bold px-6 py-2 rounded-full shadow-md border-b-4 border-emerald-700">
+      <span id="gameProgressBadge" class="text-sm">QUEST Progress</span>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <main class="max-w-4xl mx-auto px-4 py-6 min-h-[90vh] flex flex-col justify-center items-center relative z-10">
+
+    <!-- SCREEN 1: Character and Name Selection -->
+    <div id="nameScreen" class="w-full max-w-xl bg-white/85 backdrop-blur-md rounded-3xl p-8 shadow-2xl border-4 border-amber-300 text-center relative">
+      <!-- Mascot decoration -->
+      <div class="absolute -top-16 left-1/2 transform -translate-x-1/2 flex space-x-2">
+        <span class="text-5xl animate-bounce" style="animation-delay: 0.1s">🌟</span>
+        <span class="text-6xl animate-bounce" style="animation-delay: 0.3s">🕌</span>
+        <span class="text-5xl animate-bounce" style="animation-delay: 0.2s">✨</span>
+      </div>
+
+      <h1 class="text-4xl md:text-5xl font-black text-amber-500 mt-6 tracking-wide drop-shadow-sm uppercase">
+        ISLAMIC ETHICS QUEST
+      </h1>
+      <p class="text-md md:text-lg text-slate-500 font-bold -mt-1 italic">
+        Cabaran Akhlak & Ibadah Interaktif
+      </p>
+
+      <div class="my-8 bg-amber-50 rounded-2xl p-5 border border-amber-200">
+        <label class="block text-xl font-bold text-slate-700 mb-2">
+          Enter Your Name / Masukkan Nama:
+        </label>
+        <input type="text" id="playerName" placeholder="Your Name / Nama Anda" 
+               class="w-full text-center text-2xl font-black bg-white rounded-xl px-4 py-3 border-3 border-amber-300 text-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-200 transition uppercase tracking-wide">
+      </div>
+
+      <!-- Select Avatar -->
+      <h3 class="text-lg font-bold text-slate-600 mb-3">Choose Your Hero / Pilih Hero Anda:</h3>
+      <div class="grid grid-cols-4 gap-3 mb-8">
+        <button onclick="selectAvatar('boy-1', '👨‍🚀')" class="avatar-btn p-3 rounded-2xl border-4 border-slate-100 bg-slate-50 hover:bg-amber-100 transition focus:outline-none">
+          <div class="text-4xl mb-1">👨‍🚀</div>
+          <span class="text-xs font-bold block text-slate-600">Ahmad</span>
+        </button>
+        <button onclick="selectAvatar('girl-1', '🧕')" class="avatar-btn p-3 rounded-2xl border-4 border-slate-100 bg-slate-50 hover:bg-amber-100 transition focus:outline-none">
+          <div class="text-4xl mb-1">🧕</div>
+          <span class="text-xs font-bold block text-slate-600">Rania</span>
+        </button>
+        <button onclick="selectAvatar('boy-2', '🧑‍🎓')" class="avatar-btn p-3 rounded-2xl border-4 border-slate-100 bg-slate-50 hover:bg-amber-100 transition focus:outline-none">
+          <div class="text-4xl mb-1">🧑‍🎓</div>
+          <span class="text-xs font-bold block text-slate-600">Farid</span>
+        </button>
+        <button onclick="selectAvatar('girl-2', '👩‍💻')" class="avatar-btn p-3 rounded-2xl border-4 border-slate-100 bg-slate-50 hover:bg-amber-100 transition focus:outline-none">
+          <div class="text-4xl mb-1">👩‍💻</div>
+          <span class="text-xs font-bold block text-slate-600">Yasmin</span>
+        </button>
+      </div>
+
+      <button onclick="goToMenu()" class="w-full btn-bounce bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white text-2xl font-black py-4 px-8 rounded-2xl shadow-lg border-b-8 border-amber-700 tracking-wide uppercase">
+        PLAY NOW / MULA SEKARANG <i class="fas fa-play ml-2"></i>
+      </button>
+    </div>
+
+    <!-- SCREEN 2: Main Adventure Menu -->
+    <div id="menuScreen" class="hidden w-full max-w-4xl">
+      <!-- Player Profile Widget -->
+      <div class="bg-white/90 backdrop-blur rounded-2xl p-4 shadow-lg border-2 border-amber-200 mb-6 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div id="playerAvatarBox" class="text-4xl bg-amber-100 p-2 rounded-xl">🌟</div>
+          <div>
+            <div id="playerWelcomeName" class="text-2xl font-black text-amber-600">WARRIOR</div>
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">Islamic Ethics Learner</div>
+          </div>
+        </div>
+        <div class="flex items-center space-x-6">
+          <div class="text-center">
+            <div class="text-xs font-bold text-slate-400">TOTAL STARS</div>
+            <div class="text-xl font-black text-amber-500"><i class="fas fa-star mr-1"></i><span id="menuTotalStars">0</span></div>
+          </div>
+          <button onclick="showLeaderboard()" class="btn-bounce bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-xl shadow border-b-4 border-purple-700 flex items-center space-x-2 text-sm">
+            <i class="fas fa-trophy"></i>
+            <span>LEADERBOARD</span>
+          </button>
+        </div>
+      </div>
+
+      <h2 class="text-center text-3xl md:text-4xl font-black text-slate-700 mb-2 uppercase tracking-wide">
+        Select a Holy Book Adventure!
+      </h2>
+      <p class="text-center text-md text-slate-500 font-bold mb-8 uppercase tracking-widest italic">
+        Pilih Pengembaraan Kitab Suci Anda
+      </p>
+
+      <!-- Grid of 4 Books -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Book 1 -->
+        <button onclick="startBookAdventure(0)" class="btn-bounce bg-gradient-to-br from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white rounded-3xl p-6 shadow-xl border-b-8 border-emerald-700 text-left relative overflow-hidden group">
+          <div class="absolute right-4 bottom-4 text-8xl opacity-10 group-hover:scale-110 transition duration-300">🌍</div>
+          <span class="bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider mb-3 inline-block">Book 1 / Buku 1</span>
+          <h3 class="text-2xl font-black uppercase tracking-wide leading-tight mb-1">Human Nature & Purpose</h3>
+          <p class="text-emerald-100 text-sm italic font-medium">Sifat Semulajadi Manusia & Tujuan Hidup</p>
+          <div class="mt-6 flex justify-between items-center">
+            <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full"><i class="fas fa-question-circle mr-1"></i>10 challenges</span>
+            <span class="text-xs font-black bg-emerald-900/40 px-3 py-1 rounded-full text-emerald-100 uppercase tracking-widest">START / MULA <i class="fas fa-arrow-right ml-1"></i></span>
+          </div>
+        </button>
+
+        <!-- Book 2 -->
+        <button onclick="startBookAdventure(1)" class="btn-bounce bg-gradient-to-br from-indigo-400 to-blue-500 hover:from-indigo-500 hover:to-blue-600 text-white rounded-3xl p-6 shadow-xl border-b-8 border-indigo-700 text-left relative overflow-hidden group">
+          <div class="absolute right-4 bottom-4 text-8xl opacity-10 group-hover:scale-110 transition duration-300">🤝</div>
+          <span class="bg-indigo-700 text-white text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider mb-3 inline-block">Book 2 / Buku 2</span>
+          <h3 class="text-2xl font-black uppercase tracking-wide leading-tight mb-1">The Social Virtues</h3>
+          <p class="text-indigo-100 text-sm italic font-medium">Nilai-Nilai Kemasyarakatan & Kebajikan</p>
+          <div class="mt-6 flex justify-between items-center">
+            <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full"><i class="fas fa-question-circle mr-1"></i>10 challenges</span>
+            <span class="text-xs font-black bg-indigo-900/40 px-3 py-1 rounded-full text-indigo-100 uppercase tracking-widest">START / MULA <i class="fas fa-arrow-right ml-1"></i></span>
+          </div>
+        </button>
+
+        <!-- Book 3 -->
+        <button onclick="startBookAdventure(2)" class="btn-bounce bg-gradient-to-br from-purple-400 to-fuchsia-500 hover:from-purple-500 hover:to-fuchsia-600 text-white rounded-3xl p-6 shadow-xl border-b-8 border-purple-700 text-left relative overflow-hidden group">
+          <div class="absolute right-4 bottom-4 text-8xl opacity-10 group-hover:scale-110 transition duration-300">🛡️</div>
+          <span class="bg-purple-700 text-white text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider mb-3 inline-block">Book 3 / Buku 3</span>
+          <h3 class="text-2xl font-black uppercase tracking-wide leading-tight mb-1">The Personal Virtues</h3>
+          <p class="text-purple-100 text-sm italic font-medium">Nilai-Nilai Peribadi & Kesucian Jiwa</p>
+          <div class="mt-6 flex justify-between items-center">
+            <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full"><i class="fas fa-question-circle mr-1"></i>10 challenges</span>
+            <span class="text-xs font-black bg-purple-900/40 px-3 py-1 rounded-full text-purple-100 uppercase tracking-widest">START / MULA <i class="fas fa-arrow-right ml-1"></i></span>
+          </div>
+        </button>
+
+        <!-- Book 4 -->
+        <button onclick="startBookAdventure(3)" class="btn-bounce bg-gradient-to-br from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white rounded-3xl p-6 shadow-xl border-b-8 border-amber-700 text-left relative overflow-hidden group">
+          <div class="absolute right-4 bottom-4 text-8xl opacity-10 group-hover:scale-110 transition duration-300">⚖️</div>
+          <span class="bg-amber-700 text-white text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider mb-3 inline-block">Book 4 / Buku 4</span>
+          <h3 class="text-2xl font-black uppercase tracking-wide leading-tight mb-1">Good and Bad in Islam</h3>
+          <p class="text-amber-100 text-sm italic font-medium">Kebaikan, Keburukan & Konsep Fitrah</p>
+          <div class="mt-6 flex justify-between items-center">
+            <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full"><i class="fas fa-question-circle mr-1"></i>10 challenges</span>
+            <span class="text-xs font-black bg-amber-900/40 px-3 py-1 rounded-full text-amber-100 uppercase tracking-widest">START / MULA <i class="fas fa-arrow-right ml-1"></i></span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: Active Game View -->
+    <div id="gameScreen" class="hidden w-full max-w-3xl">
+      <!-- Top info bar inside game -->
+      <div class="flex justify-between items-center bg-white/95 rounded-2xl px-5 py-3 shadow-md mb-6 border border-slate-100">
+        <div class="flex items-center space-x-2 text-slate-500 font-bold text-sm">
+          <span id="gameCurrentBookBadge" class="bg-slate-200 text-slate-700 font-black px-3 py-1 rounded-full text-xs uppercase">BOOK NAME</span>
+        </div>
+        <div class="flex items-center space-x-6">
+          <div class="flex items-center space-x-1">
+            <span class="text-sm font-bold text-slate-400 uppercase">STARS:</span>
+            <span id="gameCurrentStars" class="text-xl font-black text-amber-500 animate-pulse"><i class="fas fa-star mr-1"></i>0</span>
+          </div>
+          <div class="w-24 bg-slate-100 rounded-full h-3 relative overflow-hidden border border-slate-200">
+            <div id="gameProgressBar" class="bg-gradient-to-r from-emerald-400 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Play Card with bounce-in trigger -->
+      <div id="gameCard" class="bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-amber-200 relative transition-all duration-300">
+        
+        <!-- Question Badge / Type -->
+        <div class="flex justify-between items-start mb-4">
+          <span id="questionTypeBadge" class="bg-amber-100 text-amber-700 text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider">OBJECTIVE</span>
+          <div class="flex space-x-1">
+            <!-- Decorative Stars based on points -->
+            <span class="text-amber-300 text-xl">⭐</span>
+            <span class="text-amber-400 text-xl">⭐</span>
+            <span class="text-amber-500 text-xl">⭐</span>
+          </div>
+        </div>
+
+        <!-- Question Text Block -->
+        <div class="mb-8">
+          <h2 id="questionTextEng" class="text-2xl md:text-3xl font-black text-slate-800 leading-snug mb-2">English Question Text here?</h2>
+          <p id="questionTextMly" class="text-lg md:text-xl text-slate-500 font-bold italic leading-normal">Teks soalan Bahasa Melayu di sini?</p>
+        </div>
+
+        <!-- Dynamic Interaction Container (MCQ, Drag Drop, Matching, Fill-in-Blank) -->
+        <div id="interactionContainer" class="min-h-[220px]">
+          <!-- This will be filled dynamically by JS -->
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Leaderboard & Scores Screen -->
+    <div id="leaderboardScreen" class="hidden w-full max-w-xl bg-white/95 backdrop-blur rounded-3xl p-8 shadow-2xl border-4 border-purple-300 relative text-center">
+      <div class="text-5xl mb-3">🏆</div>
+      <h2 class="text-3xl font-black text-purple-700 uppercase tracking-wide">LEADERBOARD</h2>
+      <p class="text-slate-400 font-bold -mt-1 uppercase text-xs mb-6">Pemain Terbaik Mingguan</p>
+
+      <div class="bg-purple-50 rounded-2xl p-4 border border-purple-100 mb-6 max-h-[300px] overflow-y-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b-2 border-purple-200 text-purple-700 font-black uppercase text-xs">
+              <th class="pb-2">RANK</th>
+              <th class="pb-2">PLAYER</th>
+              <th class="pb-2 text-right">STARS</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody" class="font-bold text-slate-700">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <button onclick="goToMenu()" class="btn-bounce bg-purple-500 hover:bg-purple-600 text-white font-black py-3 px-8 rounded-2xl shadow-lg border-b-6 border-purple-700 uppercase">
+        CLOSE / TUTUP <i class="fas fa-times ml-1"></i>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- POPUP 1: Try Again Modal (Incorrect Answer) -->
+  <div id="tryAgainModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl border-4 border-rose-400 text-center transform scale-95 transition-transform duration-300">
+      <div class="text-6xl mb-4 animate-bounce">❌</div>
+      <h3 class="text-3xl font-black text-rose-500 uppercase tracking-wide">TRY AGAIN!</h3>
+      <p class="text-lg font-black text-slate-500 italic">Cuba Lagi! Jangan berputus asa!</p>
+      
+      <div class="my-6 bg-rose-50 p-4 rounded-xl border border-rose-100">
+        <p class="text-sm font-bold text-slate-600" id="wrongHintText">Hint: Read carefully and select another option.</p>
+      </div>
+
+      <button onclick="hideTryAgainModal()" class="w-full btn-bounce bg-rose-500 hover:bg-rose-600 text-white text-lg font-black py-3.5 px-6 rounded-2xl shadow-md border-b-4 border-rose-700 uppercase">
+        Try Once More / Cuba Sekali Lagi <i class="fas fa-undo ml-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP 2: Success Ribbon & Celebration Modal (Correct Answer) -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="bg-white rounded-3xl p-8 max-w-lg w-full mx-4 shadow-2xl border-4 border-emerald-400 text-center transform scale-95 transition-transform duration-300 relative overflow-hidden">
+      
+      <!-- Ribbon and sparkles decorations -->
+      <div class="absolute -top-10 -left-10 w-24 h-24 bg-yellow-400 rotate-45 transform origin-bottom-right"></div>
+      <div class="absolute -top-10 -right-10 w-24 h-24 bg-amber-400 -rotate-45 transform origin-bottom-left"></div>
+
+      <div class="text-7xl mb-4">🏆</div>
+      <div class="bg-yellow-400 text-yellow-900 font-black text-xs px-4 py-1.5 rounded-full uppercase tracking-widest inline-block mb-2">
+        AWESOME / TERBAIK!
+      </div>
+      <h3 class="text-4xl font-black text-emerald-500 tracking-wide uppercase">CORRECT!</h3>
+      <p class="text-lg font-black text-slate-400 italic">Jawapan Betul!</p>
+      
+      <div class="my-6 bg-emerald-50 p-5 rounded-2xl border-2 border-emerald-200 text-left">
+        <h4 class="text-xs font-black text-emerald-800 uppercase tracking-widest mb-1"><i class="fas fa-lightbulb mr-1"></i>Explanation / Penerangan:</h4>
+        <p id="correctExplanation" class="text-sm font-bold text-slate-600 leading-relaxed">Penerangan ringkas jawapan yang betul dimasukkan di sini.</p>
+      </div>
+
+      <button onclick="handleSuccessModalNext()" class="w-full btn-bounce bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white text-lg font-black py-4 px-6 rounded-2xl shadow-lg border-b-6 border-emerald-700 uppercase tracking-wide">
+        Next Challenge / Seterusnya <i class="fas fa-arrow-right ml-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP 3: Book Completed Quest Modal -->
+  <div id="completionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="bg-white rounded-3xl p-8 max-w-lg w-full mx-4 shadow-2xl border-4 border-amber-300 text-center transform scale-95 transition-transform duration-300">
+      <div class="text-7xl mb-4 animate-bounce">👑</div>
+      <h3 class="text-3xl md:text-4xl font-black text-amber-500 uppercase tracking-wider">BOOK QUEST COMPLETED!</h3>
+      <p class="text-md font-bold text-slate-400 -mt-1 uppercase tracking-widest">Pengembaraan Kitab Selesai!</p>
+
+      <div class="my-6 bg-amber-50 rounded-2xl p-5 border border-amber-200">
+        <p class="text-xl font-bold text-slate-700">Excellent Work, <span id="completionPlayerName" class="text-amber-600 font-black uppercase">WARRIOR</span>!</p>
+        <p class="text-sm text-slate-500 mt-2">You earned 10 Stars in this book!</p>
+        <div class="flex justify-center space-x-1 my-4">
+          <span class="text-4xl">⭐</span>
+          <span class="text-4xl">⭐</span>
+          <span class="text-4xl">⭐</span>
+          <span class="text-4xl">⭐</span>
+          <span class="text-4xl">⭐</span>
+        </div>
+      </div>
+
+      <button onclick="exitQuestToMenu()" class="w-full btn-bounce bg-amber-400 hover:bg-amber-500 text-white text-xl font-black py-4 px-6 rounded-2xl shadow-lg border-b-6 border-amber-700 uppercase">
+        Back to Menu / Kembali Ke Menu <i class="fas fa-check-circle ml-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP 4: Exit Confirmation Modal (Replaces unsafe window.confirm) -->
+  <div id="exitConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl border-4 border-amber-300 text-center transform scale-95 transition-transform duration-300">
+      <div class="text-6xl mb-4 animate-bounce">🚪</div>
+      <h3 class="text-3xl font-black text-amber-500 uppercase tracking-wide">EXIT QUEST?</h3>
+      <p class="text-lg font-bold text-slate-500 italic mb-2">Kembali ke Menu Utama?</p>
+      <p class="text-sm text-slate-400 mb-6">Your quest progress in this book will be saved! / Progress buku semasa anda akan disimpan!</p>
+      
+      <div class="flex space-x-3">
+        <button onclick="hideModal('exitConfirmModal')" class="flex-1 btn-bounce bg-slate-100 hover:bg-slate-200 text-slate-600 text-md font-black py-3 px-6 rounded-2xl shadow-sm border-b-4 border-slate-300 uppercase">
+          Cancel / Batal
+        </button>
+        <button onclick="executeExitToMenu()" class="flex-1 btn-bounce bg-rose-500 hover:bg-rose-600 text-white text-md font-black py-3 px-6 rounded-2xl shadow-md border-b-4 border-rose-700 uppercase">
+          Exit / Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sound Synth Class (Web Audio API Engine) -->
+  <script>
+    class KidsSynthEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterVolume = null;
+        this.bgmInterval = null;
+        this.muted = false;
+        this.init();
+      }
+
+      init() {
+        // Deferred instantiation to bypass browser policy
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          this.ctx = new AudioContext();
+          this.masterVolume = this.ctx.createGain();
+          this.masterVolume.gain.setValueAtTime(0.5, this.ctx.currentTime);
+          this.masterVolume.connect(this.ctx.destination);
+        }
+      }
+
+      resume() {
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(val) {
+        if (!this.ctx) this.init();
+        if (this.masterVolume) {
+          this.masterVolume.gain.setValueAtTime(val, this.ctx.currentTime);
+        }
+      }
+
+      // Fun retro 8-bit sound synthesizers
+      playTone(freq, type, duration, delay = 0) {
+        if (!this.ctx || this.muted) return;
+        this.resume();
+
+        const osc = this.ctx.createOscillator();
+        const gainNode = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        
+        gainNode.gain.setValueAtTime(0.15, this.ctx.currentTime + delay);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+        osc.connect(gainNode);
+        gainNode.connect(this.masterVolume);
+
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      }
+
+      playCorrectFX() {
+        this.playTone(330, 'square', 0.1, 0);
+        this.playTone(440, 'square', 0.1, 0.08);
+        this.playTone(554, 'square', 0.1, 0.16);
+        this.playTone(660, 'square', 0.25, 0.24);
+      }
+
+      playWrongFX() {
+        this.playTone(180, 'sawtooth', 0.15, 0);
+        this.playTone(130, 'sawtooth', 0.3, 0.1);
+      }
+
+      playVictoryFX() {
+        const notes = [261, 329, 392, 523];
+        notes.forEach((freq, idx) => {
+          this.playTone(freq, 'triangle', 0.15, idx * 0.1);
+        });
+        setTimeout(() => {
+          this.playTone(523, 'sine', 0.5, 0.4);
+          this.playTone(659, 'sine', 0.5, 0.4);
+          this.playTone(784, 'sine', 0.5, 0.4);
+        }, 100);
+      }
+
+      // Procedural BGM Generator (Pentatonic Retro Loop)
+      startBGM() {
+        if (this.bgmInterval) return;
+        let step = 0;
+        const melody = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+        
+        this.bgmInterval = setInterval(() => {
+          if (this.muted) return;
+          // Simple procedural background rhythm
+          if (step % 2 === 0) {
+            const rootFreq = melody[step % melody.length];
+            this.playTone(rootFreq, 'sine', 0.15);
+          }
+          if (step % 8 === 0) {
+            // Bass beat
+            this.playTone(130.81, 'triangle', 0.3);
+          }
+          step++;
+        }, 300);
+      }
+
+      stopBGM() {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      }
+    }
+
+    const sound = new KidsSynthEngine();
+  </script>
+
+  <!-- Comprehensive Data & Core Mechanics JS -->
+  <script>
+    // Global State
+    let currentUser = {
+      name: "Guest",
+      avatar: "👨‍🚀",
+      stars: {} // key format: bookIdx-questionIdx
+    };
+    let currentBookIndex = 0;
+    let currentQuestionIndex = 0;
+    let selectedActiveCardIdx = null; // matching state helper
+    let selectedActiveMatchLeft = null;
+    let selectedActiveMatchRight = null;
+    let selectedActiveDragVal = null; // drag drop state helper
+    
+    // Custom robust variables to track all-pair matching
+    let correctMatchesCount = 0;
+    let successfullyMatchedLeft = [];
+    let successfullyMatchedRight = [];
+
+    // 4 Book Data Sets. 10 unique style-shuffled questions per book. Total 40 questions.
+    const books = [
+      {
+        title: "Human Nature & Purpose",
+        titleMly: "Sifat Semulajadi Manusia & Tujuan Hidup",
+        badge: "🌍 BOOK 1",
+        questions: [
+          {
+            type: "mcq",
+            qEng: "What does the word 'Khalifah' literally mean in Islam?",
+            qMly: "Apakah maksud perkataan 'Khalifah' dari segi bahasa dalam Islam?",
+            options: [
+              { text: "A successor, steward, or caretaker / Pengganti atau penjaga", correct: true },
+              { text: "The absolute owner of the land / Pemilik mutlak tanah", correct: false },
+              { text: "A merchant trading spices / Pedagang yang menjual rempah", correct: false },
+              { text: "A celestial angel / Malaikat di langit", correct: false }
+            ],
+            explanation: "In Islam, humans are described as Allah's Khalifah (stewards or caretakers) entrusted to look after the Earth wisely and responsibly. (Buku 1, Halaman 5)",
+            explanationMly: "Dalam Islam, manusia diuraikan sebagai Khalifah (penjaga atau pengurus) Allah yang diamanahkan untuk menjaga bumi secara bijaksana. (Buku 1, Halaman 5)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Complete the statement about human duty: 'Humans accepted the divine responsibility called _____.'",
+            qMly: "Lengkapkan pernyataan tentang tugas manusia: 'Manusia menerima tanggungjawab ketuhanan yang dinamakan _____.'",
+            blankText: "Humans accepted the divine responsibility called [___].",
+            blankTextMly: "Manusia menerima tanggungjawab ketuhanan yang dinamakan [___].",
+            dragOptions: ["Amanah", "Fitrah", "Sadaqah"],
+            correctAnswer: "Amanah",
+            explanation: "This divine responsibility is called 'Amanah', a trust that humans uniquely accepted, proving our ability to think, choose, and act justly. (Buku 1, Halaman 7)",
+            explanationMly: "Tanggungjawab ketuhanan ini dipanggil 'Amanah', suatu kepercayaan unik yang diterima manusia, membuktikan keupayaan kita untuk berfikir. (Buku 1, Halaman 7)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the Islamic concept with its accurate description:",
+            qMly: "Padankan konsep Islam dengan huraiannya yang tepat:",
+            left: ["Khalifah", "Gardeners of Earth", "Islam"],
+            right: ["Caretakers / Penjaga", "To care, not to own / Menjaga, bukan memiliki", "Submission & Peace / Kepatuhan & Kedamaian"],
+            pairs: {
+              "Khalifah": "Caretakers / Penjaga",
+              "Gardeners of Earth": "To care, not to own / Menjaga, bukan memiliki",
+              "Islam": "Submission & Peace / Kepatuhan & Kedamaian"
+            },
+            explanation: "Uncle Kareem teaches that humans are gardeners of creation, entrusted to care and submit peacefully to Allah's will. (Buku 1, Halaman 7 & 13)",
+            explanationMly: "Pakcik Kareem mengajarkan bahawa manusia adalah tukang kebun ciptaan, diamanahkan untuk memelihara dan menyerahkan diri kepada Allah. (Buku 1, Halaman 7 & 13)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Fill in the blank: In a successful Islamic community, the weak, needy, and _____ are cared for and respected.",
+            qMly: "Isi tempat kosong: Dalam komuniti Islam yang berjaya, golongan lemah, memerlukan, dan _____ dijaga serta dihormati.",
+            sentence: "A successful community cares for the poor, the weak, and the [___].",
+            sentenceMly: "Komuniti yang berjaya menjaga golongan miskin, lemah, dan [___].",
+            choices: ["orphans / anak yatim", "merchants / pedagang", "sinners / pendosa"],
+            correctAnswer: "orphans / anak yatim",
+            explanation: "A successful community is one where orphans, widows, and the elderly are cared for, feel safe, and are treated with respect. (Buku 1, Halaman 11)",
+            explanationMly: "Komuniti yang berjaya adalah komuniti yang menjaga anak yatim, janda, dan warga tua agar mereka berasa selamat dan dihormati. (Buku 1, Halaman 11)"
+          },
+          {
+            type: "mcq",
+            qEng: "Why did Allah grant humans free will (the freedom to choose)?",
+            qMly: "Mengapakah Allah memberikan manusia kebebasan untuk memilih?",
+            options: [
+              { text: "It is a gift and a test to show true faith / Ia adalah hadiah dan ujian bagi mempamerkan iman sejati", correct: true },
+              { text: "So humans can ignore each other / Supaya manusia boleh mengabaikan satu sama lain", correct: false },
+              { text: "To make life on earth simpler / Untuk memudahkan kehidupan di bumi", correct: false }
+            ],
+            explanation: "Free will is a gift and test. True faith is shown through choices we make each day. Without choice, good deeds would have no value. (Buku 1, Halaman 17 & 19)",
+            explanationMly: "Kebebasan memilih ialah anugerah dan ujian. Tanpa kebebasan, amalan baik tidak mempunyai nilai sebenar. (Buku 1, Halaman 17 & 19)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Drop the correct concept: 'No community is left without a _____ sent to guide them.'",
+            qMly: "Letakkan konsep yang betul: 'Tiada komuniti yang ditinggalkan tanpa _____ yang diutus membimbing mereka.'",
+            blankText: "And there is no community to which a [___] has not come.",
+            blankTextMly: "Dan tidak ada suatu umat pun melainkan telah datang kepadanya seorang [___].",
+            dragOptions: ["warner / pemberi amaran", "ruler / pemerintah", "angel / malaikat"],
+            correctAnswer: "warner / pemberi amaran",
+            explanation: "The Qur'an states: 'And there is no community to which a warner (prophet) has not come' to teach them. (Buku 1, Halaman 23)",
+            explanationMly: "Al-Qur'an menyatakan: 'Dan tiada suatu umat pun melainkan telah ada diutus kepadanya seorang pemberi amaran'. (Buku 1, Halaman 23)"
+          },
+          {
+            type: "mcq",
+            qEng: "What is the basis of Islamic accountability regarding Allah's ultimate judgment?",
+            qMly: "Apakah asas kebertanggungjawaban Islam dalam pengadilan mutlak Allah?",
+            options: [
+              { text: "Each person is accountable only for what they knew and did / Setiap orang bertanggungjawab atas apa yang diketahui dan dilakukan sahaja", correct: true },
+              { text: "Every person is judged by their color and wealth / Setiap orang dinilai berdasarkan warna kulit dan harta mereka", correct: false },
+              { text: "People are judged for the sins of their ancestors / Manusia dihakimi atas dosa nenek moyang mereka", correct: false }
+            ],
+            explanation: "Allah understands every heart and intention. Islam teaches that each person is accountable only for what they knew and did. (Buku 1, Halaman 25)",
+            explanationMly: "Allah memahami isi hati dan niat. Islam mengajarkan bahawa setiap insan dihakimi mengikut pengetahuan dan amalannya sendiri. (Buku 1, Halaman 25)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Identify the purpose: 'Indeed, my prayer, my sacrifice, my living, and my dying are all for _____.'",
+            qMly: "Kenal pasti tujuan: 'Sesungguhnya solatku, ibadahku, hidupku, dan matiku adalah untuk _____.'",
+            sentence: "All elements of life and death are dedicated for [___].",
+            sentenceMly: "Semua unsur kehidupan dan kematian didedikasikan untuk [___].",
+            choices: ["Allah", "myself / diri sendiri", "prophets / para nabi"],
+            correctAnswer: "Allah",
+            explanation: "A true Muslim lives with the awareness that every action, big or small, is dedicated for Allah, Lord of the worlds. (Buku 1, Halaman 29)",
+            explanationMly: "Muslim sejati hidup dengan kesedaran bahawa setiap tindakan, kecil mahupun besar, dipersembahkan khusus untuk Allah. (Buku 1, Halaman 29)"
+          },
+          {
+            type: "mcq",
+            qEng: "How can everyday actions like helping others or studying become an act of worship in Islam?",
+            qMly: "Bagaimanakah tindakan harian seperti membantu orang lain atau belajar boleh menjadi ibadah dalam Islam?",
+            options: [
+              { text: "When they are done with awareness and dedication to Allah / Apabila dilakukan dengan kesedaran dan pengabdian kepada Allah", correct: true },
+              { text: "Only if you perform them inside a mosque / Hanya jika anda melakukannya di dalam masjid", correct: false },
+              { text: "They can never become acts of worship / Perbuatan tersebut tidak boleh sama sekali menjadi ibadah", correct: false }
+            ],
+            explanation: "Every sincere action, no matter how small, becomes an act of worship when done with conscious awareness of Allah. (Buku 1, Halaman 29 & 31)",
+            explanationMly: "Setiap amalan ikhlas, tidak kira betapa kecilnya, dikira sebagai ibadah apabila dilakukan demi mencari reda Allah. (Buku 1, Halaman 29 & 31)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the Quranic verse focus to its central theme:",
+            qMly: "Padankan fokus ayat Al-Qur'an dengan tema utamanya:",
+            left: ["Khalifah on Earth", "Indeed, Allah commands justice", "Prayer, living, and dying"],
+            right: ["Divine Stewardship / Kepengurusan", "Social Virtue & Equality / Keadilan Sosial", "Worship Purpose / Tujuan Ibadah"],
+            pairs: {
+              "Khalifah on Earth": "Divine Stewardship / Kepengurusan",
+              "Indeed, Allah commands justice": "Social Virtue & Equality / Keadilan Sosial",
+              "Prayer, living, and dying": "Worship Purpose / Tujuan Ibadah"
+            },
+            explanation: "The Qur'an connects our creation, social interactions, and personal dedication as one holistic system of worship. (Buku 1, Halaman 5, 11, 29)",
+            explanationMly: "Al-Qur'an menghubungkan ciptaan kita, interaksi sosial, dan pengabdian peribadi sebagai satu sistem ibadah yang menyeluruh. (Buku 1, Halaman 5, 11, 29)"
+          }
+        ]
+      },
+      {
+        title: "The Social Virtues",
+        titleMly: "Nilai-Nilai Kemasyarakatan & Kebajikan",
+        badge: "🤝 BOOK 2",
+        questions: [
+          {
+            type: "mcq",
+            qEng: "Is Islam only about praying and fasting?",
+            qMly: "Adakah Islam hanya tentang solat dan puasa sahaja?",
+            options: [
+              { text: "No, it is a complete way of life including kindness and honesty / Tidak, ia adalah cara hidup lengkap termasuk kebaikan & kejujuran", correct: true },
+              { text: "Yes, other actions do not affect our faith / Ya, tindakan lain tidak menjejaskan iman kita", correct: false },
+              { text: "Yes, social activities are forbidden / Ya, aktiviti sosial adalah dilarang", correct: false }
+            ],
+            explanation: "Islam is a complete way of life. Prayers and fasting connect us to Allah, but kindness, honesty, and helping others show faith in action. (Buku 2, Halaman 3)",
+            explanationMly: "Islam ialah cara hidup yang lengkap. Solat dan puasa menghubungkan kita kepada Allah, manakala akhlak baik menunjukkan iman dalam amalan. (Buku 2, Halaman 3)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Complete Uncle Imran's teaching: 'Just as flowers need sunlight to grow, our faith needs both worship and _____.'",
+            qMly: "Lengkapkan pengajaran Pakcik Imran: 'Sepertimana bunga memerlukan cahaya untuk tumbuh, iman memerlukan ibadah dan _____.'",
+            blankText: "Faith needs both worship and [___] to flourish.",
+            blankTextMly: "Iman memerlukan kedua-dua ibadah dan [___] untuk berkembang subur.",
+            dragOptions: ["good deeds / amalan baik", "wealth / kekayaan", "fame / kemasyhuran"],
+            correctAnswer: "good deeds / amalan baik",
+            explanation: "Worship connects us to Allah, but good character and compassion show the beauty of that connection. (Buku 2, Halaman 5 & 7)",
+            explanationMly: "Ibadah menghubungkan kita dengan Allah, tetapi akhlak baik dan sifat belas kasihan memperlihatkan keindahan hubungan tersebut. (Buku 2, Halaman 5 & 7)"
+          },
+          {
+            type: "matching",
+            qEng: "Connect the social virtue to its positive impact in society:",
+            qMly: "Hubungkan nilai kemasyarakatan dengan kesan positifnya kepada komuniti:",
+            left: ["Zakat", "Patience / Sabar", "Forgiveness / Kemaafan"],
+            right: ["Purifies wealth & helps poor / Menyucikan harta", "Avoids anger & stays calm / Mengelak marah", "Heals hearts & unites / Menyembuhkan hati"],
+            pairs: {
+              "Zakat": "Purifies wealth & helps poor / Menyucikan harta",
+              "Patience / Sabar": "Avoids anger & stays calm / Mengelak marah",
+              "Forgiveness / Kemaafan": "Heals hearts & unites / Menyembuhkan hati"
+            },
+            explanation: "These virtues are pillars that keep communities strong, united, and peaceful. (Buku 2, Halaman 17 & 23)",
+            explanationMly: "Semua nilai ini merupakan tonggak yang mengekalkan komuniti yang kuat, bersatu, dan damai. (Buku 2, Halaman 17 & 23)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Identify the obligatory social tax: '_____ is a duty upon every adult Muslim to support the community.'",
+            qMly: "Kenal pasti cukai sosial wajib: '_____ adalah kewajipan setiap Muslim dewasa untuk menyokong komuniti.'",
+            sentence: "[___] is a portion of one's wealth given to help the poor.",
+            sentenceMly: "[___] adalah sebahagian daripada harta seseorang yang diberikan untuk membantu golongan miskin.",
+            choices: ["Zakat", "Sadaqah", "Shahadah"],
+            correctAnswer: "Zakat",
+            explanation: "Zakat is a duty upon every adult Muslim - a portion of wealth given each year to help the poor and support the community. (Buku 2, Halaman 17)",
+            explanationMly: "Zakat merupakan kewajipan bagi setiap Muslim dewasa – sebahagian harta yang dikeluarkan setiap tahun untuk membantu fakir miskin. (Buku 2, Halaman 17)"
+          },
+          {
+            type: "mcq",
+            qEng: "What does Islam teach about voluntary charity (Sadaqah) given secretly?",
+            qMly: "Apakah yang diajarkan oleh Islam tentang sedekah sukarela (Sadaqah) yang diberikan secara rahsia?",
+            options: [
+              { text: "It is highly beloved to Allah and better for you / Ia sangat dicintai Allah dan lebih baik bagi diri anda", correct: true },
+              { text: "It is invalid because nobody witnessed it / Ia tidak sah kerana tiada siapa yang menyaksikannya", correct: false },
+              { text: "It should only be given to rich people / Ia hanya patut diberikan kepada orang kaya sahaja", correct: false }
+            ],
+            explanation: "The Qur'an says: 'If you give charity openly, it is good, but if you give it in secret, it is better for you.' (Buku 2, Halaman 19)",
+            explanationMly: "Al-Qur'an menyatakan bahawa menyembunyikan sedekah dan memberikannya kepada orang fakir adalah lebih baik bagi kamu. (Buku 2, Halaman 19)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Drop the correct concept: 'Prophet Muhammad was sent to build a balanced nation called _____.'",
+            qMly: "Letakkan konsep yang betul: 'Nabi Muhammad diutus untuk membina sebuah umat pertengahan yang seimbang dinamakan _____.'",
+            blankText: "Muhammad built a balanced community called [___].",
+            blankTextMly: "Muhammad membina komuniti yang seimbang yang dipanggil [___].",
+            dragOptions: ["ummat al-wasat", "fitrah", "khalifah"],
+            correctAnswer: "ummat al-wasat",
+            explanation: "Prophet Muhammad was sent to build a just and balanced nation - ummat al-wasat - guided by fairness and devotion to Allah. (Buku 2, Halaman 31)",
+            explanationMly: "Nabi Muhammad diutus untuk membina sebuah umat yang adil dan seimbang (ummat al-wasat) berpandukan keadilan. (Buku 2, Halaman 31)"
+          },
+          {
+            type: "mcq",
+            qEng: "According to the Quran, why did Allah create people with different colors, tribes, and languages?",
+            qMly: "Menurut Al-Qur'an, mengapakah Allah menciptakan manusia berbeza warna kulit, suku, dan bahasa?",
+            options: [
+              { text: "So we may learn to know and respect one another / Supaya kita belajar mengenali dan menghormati satu sama lain", correct: true },
+              { text: "To encourage competition in wealth / Untuk mendorong persaingan dalam mengumpul kekayaan", correct: false },
+              { text: "To divide humans into separate classes / Untuk membahagikan manusia kepada kelas-kelas berbeza", correct: false }
+            ],
+            explanation: "Allah created us different so we may know one another, not despise one another. What truly matters is righteousness, not appearance. (Buku 2, Halaman 25)",
+            explanationMly: "Allah menciptakan kepelbagaian supaya kita saling mengenali. Yang paling mulia di sisi Allah ialah orang yang bertakwa. (Buku 2, Halaman 25)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Complete the Qur'anic relationship: 'Indeed, the believers are _____.'",
+            qMly: "Lengkapkan hubungan persaudaraan Qur'ani: 'Sesungguhnya orang yang beriman itu adalah _____.'",
+            sentence: "The Qur'an states: 'Indeed, the believers are [___].'",
+            sentenceMly: "Al-Qur'an menyatakan: 'Sesungguhnya orang-orang beriman itu adalah [___].'",
+            choices: ["brothers / bersaudara", "enemies / musuh", "helpers / pembantu"],
+            correctAnswer: "brothers / bersaudara",
+            explanation: "The Quran (49:10) says: 'Indeed, the believers are brothers, so make peace between them.' (Buku 2, Halaman 27)",
+            explanationMly: "Al-Qur'an menyatakan bahawa orang beriman itu bersaudara, maka damaikanlah di antara saudara-saudara kamu. (Buku 2, Halaman 27)"
+          },
+          {
+            type: "mcq",
+            qEng: "Which social behavior is strictly forbidden among believers to maintain trust?",
+            qMly: "Apakah tingkah laku sosial yang dilarang keras bagi mengekalkan kepercayaan sesama orang beriman?",
+            options: [
+              { text: "Mocking, insulting, or gossiping about others / Memperlekeh, menghina, atau mengumpat orang lain", correct: true },
+              { text: "Trading and bargaining in the market / Berdagang dan tawar-menawar di pasar", correct: false },
+              { text: "Studying worldly knowledge / Mempelajari ilmu pengetahuan duniawi", correct: false }
+            ],
+            explanation: "Islam teaches that believers should never mock, insult, or gossip about others, for hurtful words break trust and divide hearts. (Buku 2, Halaman 27)",
+            explanationMly: "Islam melarang perbuatan mencela, memanggil dengan gelaran buruk, atau mengumpat kerana ia memecah-belahkan komuniti. (Buku 2, Halaman 27)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the action to its true social description:",
+            qMly: "Padankan tindakan dengan huraian sosialnya yang tepat:",
+            left: ["Serving Humanity", "Caring for Orphans", "Establishing Justice"],
+            right: ["Goal of a Muslim / Matlamat Muslim", "Proof of True Faith / Bukti Iman Sejati", "Duty of human beings / Tugas manusia"],
+            pairs: {
+              "Serving Humanity": "Goal of a Muslim / Matlamat Muslim",
+              "Caring for Orphans": "Proof of True Faith / Bukti Iman Sejati",
+              "Establishing Justice": "Duty of human beings / Tugas manusia"
+            },
+            explanation: "Worship in Islam extends beyond personal rituals; it encompasses active duty towards humanity, justice, and the weak. (Buku 2, Halaman 9, 11 & 29)",
+            explanationMly: "Ibadah dalam Islam tidak terhad kepada ritual peribadi; ia merangkumi khidmat aktif kepada manusia dan menegakkan keadilan. (Buku 2, Halaman 9, 11 & 29)"
+          }
+        ]
+      },
+      {
+        title: "The Personal Virtues",
+        titleMly: "Nilai-Nilai Peribadi & Kesucian Jiwa",
+        badge: "🛡️ BOOK 3",
+        questions: [
+          {
+            type: "mcq",
+            qEng: "What is 'iman' (faith) according to Professor Yusuf?",
+            qMly: "Apakah itu 'iman' menurut Profesor Yusuf?",
+            options: [
+              { text: "Trust, peace, and righteous action reflecting devotion / Kepercayaan, keamanan, dan amalan soleh yang menunjukkan pengabdian", correct: true },
+              { text: "Simply saying words without action / Hanya sekadar menyebut perkataan tanpa sebarang amalan", correct: false },
+              { text: "A feeling of fear and sadness / Perasaan takut dan sedih", correct: false }
+            ],
+            explanation: "Iman is more than intellectual belief - it is trust, peace, and righteous action that reflects sincere devotion to Allah. (Buku 3, Halaman 3)",
+            explanationMly: "Iman adalah lebih daripada sekadar kepercayaan; ia merupakan ketenteraman hati, pengakuan lidah, dan pembuktian dengan amalan. (Buku 3, Halaman 3)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Complete the definition: 'The term 'iman' (faith) comes from an Arabic root meaning safety and _____.'",
+            qMly: "Lengkapkan takrifan: 'Istilah 'iman' berasal daripada kata akar bahasa Arab yang bermaksud keselamatan dan _____.'",
+            blankText: "Iman comes from a root meaning safety and [___].",
+            blankTextMly: "Iman berasal daripada kata akar yang bermaksud keselamatan dan [___].",
+            dragOptions: ["trust / kepercayaan", "wealth / kekayaan", "knowledge / ilmu"],
+            correctAnswer: "trust / kepercayaan",
+            explanation: "The term 'iman' comes from a root meaning safety and trust. True faith brings peace because it is trusting Allah completely. (Buku 3, Halaman 7)",
+            explanationMly: "Perkataan iman berasal daripada kata dasar 'amna' yang membawa maksud aman, selamat, dan percaya. (Buku 3, Halaman 7)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the personal virtue to its theological core:",
+            qMly: "Padankan nilai peribadi dengan teras teologinya:",
+            left: ["Iman", "Shahadah", "Niyyah"],
+            right: ["Trust & Peace / Amanah & Damai", "Bearing Witness / Penyaksian Amalan", "Conscious Intention / Niat yang Sedar"],
+            pairs: {
+              "Iman": "Trust & Peace / Amanah & Damai",
+              "Shahadah": "Bearing Witness / Penyaksian Amalan",
+              "Niyyah": "Conscious Intention / Niat yang Sedar"
+            },
+            explanation: "These internal personal virtues align our hearts and actions with Allah's ultimate divine standard. (Buku 3, Halaman 3, 9, 15)",
+            explanationMly: "Nilai dalaman peribadi ini menyelaraskan hati dan perbuatan kita dengan kehendak ketuhanan Allah. (Buku 3, Halaman 3, 9, 15)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Identify this shield of the soul: '_____ is an awareness of Allah that guards the heart and guides us.'",
+            qMly: "Kenal pasti perisai jiwa ini: '_____ adalah kesedaran kepada Allah yang menjaga hati dan membimbing kita.'",
+            sentence: "Guarding our heart with mindful awareness is called [___].",
+            sentenceMly: "Menjaga hati kita dengan kesedaran penuh dipanggil [___].",
+            choices: ["taqwa", "niyyah", "shahadah"],
+            correctAnswer: "taqwa",
+            explanation: "Taqwa means being mindful of Allah. It describes people who live with constant awareness of Him in everything they do. (Buku 3, Halaman 21)",
+            explanationMly: "Takwa bermaksud memelihara diri daripada kemurkaan Allah dengan melakukan segala suruhan-Nya dan menjauhi larangan-Nya. (Buku 3, Halaman 21)"
+          },
+          {
+            type: "mcq",
+            qEng: "Can worldly actions like studying science or history be a form of worship (ibadah)?",
+            qMly: "Bolehkah perbuatan keduniaan seperti belajar sains atau sejarah menjadi satu bentuk ibadah?",
+            options: [
+              { text: "Yes, because seeking knowledge helps us understand Allah's signs / Ya, kerana menuntut ilmu membantu kita memahami tanda kebesaran Allah", correct: true },
+              { text: "No, only direct prayers inside the mosque count / Tidak, hanya solat di dalam masjid sahaja yang dikira", correct: false },
+              { text: "No, studying worldly subjects is discouraged / Tidak, mempelajari subjek keduniaan adalah tidak digalakkan", correct: false }
+            ],
+            explanation: "The Qur'an encourages seeking knowledge. Learning both revealed and worldly knowledge helps us understand Allah's signs and act rightly. (Buku 3, Halaman 19)",
+            explanationMly: "Islam menuntut umatnya mencari ilmu. Memahami alam semesta membantu manusia menghargai keagungan penciptaan Allah. (Buku 3, Halaman 19)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "According to the Quranic verse (5:2), complete: 'Help one another in goodness and _____.'",
+            qMly: "Menurut ayat Al-Qur'an (5:2), lengkapkan: 'Bertolong-tolonglah kamu dalam membuat kebajikan dan _____.'",
+            blankText: "Help one another in goodness and [___].",
+            blankTextMly: "Bertolong-tolonglah kamu dalam membuat kebajikan dan [___].",
+            dragOptions: ["piety / ketakwaan", "aggression / permusuhan", "extravagance / pembaziran"],
+            correctAnswer: "piety / ketakwaan",
+            explanation: "Quran (5:2) commands: 'Help one another in goodness and piety (taqwa), and do not help one another in sin and aggression.' (Buku 3, Halaman 23)",
+            explanationMly: "Al-Qur'an memerintahkan kita saling membantu dalam kebaikan dan takwa, serta melarang tolong-menolong dalam dosa dan permusuhan. (Buku 3, Halaman 23)"
+          },
+          {
+            type: "mcq",
+            qEng: "What is the primary role of Taqwa inside a believer's heart?",
+            qMly: "Apakah peranan utama Takwa di dalam hati orang yang beriman?",
+            options: [
+              { text: "It acts as the soul's shield against harm and wrongdoing / Ia bertindak sebagai perisai jiwa daripada bahaya dan kejahatan", correct: true },
+              { text: "It helps us acquire physical riches and fame / Ia membantu kita memperoleh kekayaan fizikal dan kemasyhuran", correct: false },
+              { text: "It is used to judge and point out other people's sins / Ia digunakan untuk menghakimi dan menuding kesalahan orang lain", correct: false }
+            ],
+            explanation: "Taqwa acts as the soul's shield, protecting the individual from harm while advancing Allah's cause in daily life. (Buku 3, Halaman 25)",
+            explanationMly: "Takwa adalah benteng pertahanan dalaman yang mencegah seseorang daripada terjerumus ke dalam kemaksiatan. (Buku 3, Halaman 25)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Which great Islamic scholar gave guidance on mastering the self by replacing bad traits with good ones?",
+            qMly: "Ulama Islam agung manakah yang memberikan panduan untuk menguasai diri dengan menggantikan sifat buruk dengan baik?",
+            sentence: "We study personal virtue guidance from Imam [___].",
+            sentenceMly: "Kita mempelajari panduan nilai peribadi daripada Imam [___].",
+            choices: ["al-Ghazali", "al-Bukhari", "ash-Shafi'i"],
+            correctAnswer: "al-Ghazali",
+            explanation: "Imam al-Ghazali's guidance states that mastering the self requires replacing harmful traits (like pride or envy) with beautiful ones. (Buku 3, Halaman 29)",
+            explanationMly: "Imam al-Ghazali membincangkan tentang 'Riyadhatun Nafs' (latihan jiwa) bagi membersihkan hati daripada sifat mazmumah. (Buku 3, Halaman 29)"
+          },
+          {
+            type: "mcq",
+            qEng: "According to Imam al-Ghazali, how do we transform anger and envy?",
+            qMly: "Menurut Imam al-Ghazali, bagaimanakah kita menukarkan sifat marah dan hasad dengki?",
+            options: [
+              { text: "By turning them into patience and kindness / Dengan menukarkannya kepada kesabaran dan kebaikan", correct: true },
+              { text: "By expressing them loudly to relieve stress / Dengan meluapkannya dengan kuat untuk menghilangkan tekanan", correct: false },
+              { text: "By ignoring them and hiding them deep inside / Dengan mengabaikan dan menyembunyikannya jauh di dalam diri", correct: false }
+            ],
+            explanation: "Imam al-Ghazali guided believers to transform anger and envy into patience and kindness, and replace pride with humility. (Buku 3, Halaman 29)",
+            explanationMly: "Latihan rohani al-Ghazali melibatkan usaha gigih menundukkan amarah serta dengki menjadi ketenangan dan kesantunan. (Buku 3, Halaman 29)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the negative trait to its corresponding positive virtue to cultivate:",
+            qMly: "Padankan sifat negatif dengan sifat positif yang perlu dipupuk:",
+            left: ["Greed / Tamak", "Pride / Sombong", "Anger / Marah"],
+            right: ["Generosity / Pemurah", "Humility / Tawaduk", "Patience / Sabar"],
+            pairs: {
+              "Greed / Tamak": "Generosity / Pemurah",
+              "Pride / Sombong": "Humility / Tawaduk",
+              "Anger / Marah": "Patience / Sabar"
+            },
+            explanation: "Imam al-Ghazali emphasized curing spiritual diseases by practicing their exact opposites with sincerity. (Buku 3, Halaman 29)",
+            explanationMly: "Ubat kepada penyakit hati adalah dengan memaksa diri mengamalkan lawan bagi sifat buruk tersebut sehingga terbiasa. (Buku 3, Halaman 29)"
+          }
+        ]
+      },
+      {
+        title: "Good and Bad in Islam",
+        titleMly: "Kebaikan, Keburukan & Konsep Fitrah",
+        badge: "⚖️ BOOK 4",
+        questions: [
+          {
+            type: "mcq",
+            qEng: "What is 'fitrah' according to Teacher Omar?",
+            qMly: "Apakah itu 'fitrah' menurut Cikgu Omar?",
+            options: [
+              { text: "A pure and good nature naturally inclined toward Allah / Sifat suci & baik yang secara semula jadi cenderung kepada Allah", correct: true },
+              { text: "A slate of complete blankness with no direction / Keadaan kosong sepenuhnya tanpa sebarang kecenderungan", correct: false },
+              { text: "A state of born sinfulness / Keadaan asal manusia yang penuh dosa sejak lahir", correct: false }
+            ],
+            explanation: "Islam teaches that every child is born in 'fitrah' - a pure, good state with a natural inclination to do good and recognize Allah. (Buku 4, Halaman 3 & 5)",
+            explanationMly: "Setiap bayi dilahirkan bersih dan suci di atas fitrah tauhid, iaitu mengakui keesaan Penciptanya secara semula jadi. (Buku 4, Halaman 3 & 5)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Drop the correct concept: 'The natural goodness of fitrah must be nurtured through prayer and good _____.'",
+            qMly: "Letakkan konsep yang betul: 'Kebaikan semula jadi fitrah mestilah dipupuk melalui solat dan _____ yang baik.'",
+            blankText: "Nurture fitrah with prayer and [___].",
+            blankTextMly: "Pupuk fitrah dengan doa dan [___].",
+            dragOptions: ["teaching / ajaran", "desires / nafsu", "ignorance / kejahilan"],
+            correctAnswer: "teaching / ajaran",
+            explanation: "While born pure, a child's fitrah must be nurtured actively through prayer, taqwa, and good ethical teaching. (Buku 4, Halaman 7)",
+            explanationMly: "Walaupun dilahirkan suci, ibu bapa berperanan penting mendidik anak mereka agar fitrah itu kekal berkembang subur. (Buku 4, Halaman 7)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the entity to its moral role in the Quranic narrative:",
+            qMly: "Padankan entiti dengan peranan moralnya dalam naratif Qur'ani:",
+            left: ["Fitrah", "Satan (Shaytan)", "Human Choice"],
+            right: ["Pure nature / Sifat asal yang suci", "Tempts to make evil look good / Menghasut", "Responsible for actions / Bertanggungjawab"],
+            pairs: {
+              "Fitrah": "Pure nature / Sifat asal yang suci",
+              "Satan (Shaytan)": "Tempts to make evil look good / Menghasut",
+              "Human Choice": "Responsible for actions / Bertanggungjawab"
+            },
+            explanation: "Satan only has power to tempt; humans possess the free will and are fully responsible for their choices. (Buku 4, Halaman 11 & 13)",
+            explanationMly: "Syaitan hanya mampu membisikkan godaan, tetapi pilihan akhir serta tanggungjawab terletak di tangan manusia itu sendiri. (Buku 4, Halaman 11 & 13)"
+          },
+          {
+            type: "fillblank",
+            qEng: "Complete the Quranic warning: 'Satan is the declared _____ of humankind, making bad actions look good.'",
+            qMly: "Lengkapkan amaran Qur'ani: 'Syaitan adalah _____ yang nyata bagi umat manusia, menghias amalan buruk agar kelihatan elok.'",
+            sentence: "The Qur'an warns that Satan is our [___].",
+            sentenceMly: "Al-Qur'an memberi amaran bahawa Syaitan ialah [___] kita.",
+            choices: ["enemy / musuh", "companion / teman", "protector / pelindung"],
+            correctAnswer: "enemy / musuh",
+            explanation: "Allah warns in the Qur'an not to follow Satan, for he is a clear, open enemy to humankind. (Buku 4, Halaman 11)",
+            explanationMly: "Al-Qur'an sentiasa mengingatkan bahawa syaitan adalah musuh yang nyata bagi sekalian manusia. (Buku 4, Halaman 11)"
+          },
+          {
+            type: "mcq",
+            qEng: "Is a person allowed to blame Satan on the Day of Judgment for their own bad deeds?",
+            qMly: "Adakah seseorang dibenarkan menyalahkan Syaitan pada Hari Kiamat atas perbuatan buruk mereka sendiri?",
+            options: [
+              { text: "No, Satan may tempt, but humans choose and are accountable / Tidak, Syaitan hanya menghasut, tetapi manusia yang memilih & dinilai", correct: true },
+              { text: "Yes, because Satan forced them to commit sins / Ya, kerana Syaitan memaksa mereka melakukan dosa", correct: false },
+              { text: "Yes, because humans have no control over temptation / Ya, kerana manusia tidak mampu mengawal godaan", correct: false }
+            ],
+            explanation: "Every person is fully responsible for their actions. Satan may tempt, but it is our conscious choice to obey or resist. (Buku 4, Halaman 13)",
+            explanationMly: "Pada Hari Pembalasan, manusia tidak boleh berdalih menyalahkan syaitan kerana mereka mempunyai akal untuk menolak hasutan. (Buku 4, Halaman 13)"
+          },
+          {
+            type: "dragdrop",
+            qEng: "Complete the comfort verse: 'Allah never burdens a soul beyond its _____.'",
+            qMly: "Lengkapkan ayat penenang: 'Allah tidak membebani seseorang melainkan sesuai dengan _____.'",
+            blankText: "Allah never burdens a soul beyond its [___].",
+            blankTextMly: "Allah tidak sekali-kali membebani sesebuah jiwa melainkan mengikut [___].",
+            dragOptions: ["strength / kemampuan", "desire / nafsu", "ignorance / kejahilan"],
+            correctAnswer: "strength / kemampuan",
+            explanation: "The Qur'an reminds us that Allah never burdens a soul beyond its capacity or strength, and helps those who turn to Him. (Buku 4, Halaman 9)",
+            explanationMly: "Lailahaillallah! Allah Maha Mengetahui kemampuan hamba-Nya dan tidak sesekali mengujinya melebihi apa yang termampu dipikul. (Buku 4, Halaman 9)"
+          },
+          {
+            type: "mcq",
+            qEng: "From where do most bad actions and moral wrongdoing arise?",
+            qMly: "Dari manakah berpunca sebahagian besar amalan buruk dan kesalahan moral?",
+            options: [
+              { text: "Ignorance or confusing selfish desires with guidance / Kejahilan atau keliru antara kehendak nafsu dengan hidayah", correct: true },
+              { text: "They are coded directly into our fitrah / Ia memang sedia ada di dalam fitrah suci kita", correct: false },
+              { text: "Because Allah wants humans to fail / Kerana Allah mahukan manusia gagal", correct: false }
+            ],
+            explanation: "Teacher Omar explains that most wrong actions come from ignorance or confusing personal desires with Allah's commands. (Buku 4, Halaman 19 & 27)",
+            explanationMly: "Kerosakan moral selalunya berlaku disebabkan kejahilan diri atau mempertuhankan hawa nafsu berbanding wahyu. (Buku 4, Halaman 19 & 27)"
+          },
+          {
+            type: "fillblank",
+            qEng: "What spiritual tool helps believers overcome self-deception and keep their hearts clear?",
+            qMly: "Apakah peranti rohani yang membantu orang beriman mengatasi penipuan diri dan memastikan hati mereka bersih?",
+            sentence: "We clarify our hearts through knowledge and [___].",
+            sentenceMly: "Kita membersihkan hati kita melalui ilmu pengetahuan dan [___].",
+            choices: ["remembrance / mengingati Allah", "extravagance / pembaziran", "pride / sombong"],
+            correctAnswer: "remembrance / mengingati Allah",
+            explanation: "Through reflection, learning, and constant remembrance of Allah (Zikr), people can overcome self-deception. (Buku 4, Halaman 19 & 21)",
+            explanationMly: "Zikrullah (mengingati Allah) dan menuntut ilmu adalah penawar terbaik bagi melenyapkan delusi atau kesombongan diri. (Buku 4, Halaman 19 & 21)"
+          },
+          {
+            type: "mcq",
+            qEng: "What is the ultimate message of 'Good and Bad in Islam' regarding human moral agency?",
+            qMly: "Apakah mesej muktamad daripada 'Kebaikan dan Keburukan dalam Islam' tentang agensi moral manusia?",
+            options: [
+              { text: "We must use our guidance, choices, and taqwa to guard our fitrah / Kita mesti guna panduan, pilihan, & takwa untuk jaga fitrah", correct: true },
+              { text: "Humans are completely powerless against temptations / Manusia benar-benar lemah dan tiada daya menolak godaan", correct: false },
+              { text: "Only prophets can live a life of virtue / Hanya nabi sahaja yang mampu menjalani hidup dengan berakhlak mulia", correct: false }
+            ],
+            explanation: "With Allah's guidance, knowledge, and mindfulness, our fitrah can grow strong, guiding us to a life of virtue. (Buku 4, Halaman 27 & 29)",
+            explanationMly: "Kesimpulannya, takdir dan kejayaan seseorang bergantung kepada usaha gigihnya mengekalkan fitrah suci berlandaskan syariat. (Buku 4, Halaman 27 & 29)"
+          },
+          {
+            type: "matching",
+            qEng: "Match the spiritual action to its positive outcome on the Day of Judgment:",
+            qMly: "Padankan tindakan spiritual dengan hasil positifnya di Hari Pembalasan:",
+            left: ["Sincere Prayer", "Seeking Knowledge / Ilmu", "Holding Firm to Faith"],
+            right: ["Overcomes self-deception / Atasi khilaf", "Guides actions with truth / Bimbing tindakan", "Guards the fitrah / Menjaga fitrah asal"],
+            pairs: {
+              "Sincere Prayer": "Overcomes self-deception / Atasi khilaf",
+              "Seeking Knowledge / Ilmu": "Guides actions with truth / Bimbing tindakan",
+              "Holding Firm to Faith": "Guards the fitrah / Menjaga fitrah asal"
+            },
+            explanation: "Every deed, big or small, will be revealed. Active spiritual practice is required to stay on the path of truth. (Buku 4, Halaman 15, 21, 23)",
+            explanationMly: "Tiada yang tersembunyi daripada pengetahuan Allah. Amalan soleh yang konsisten adalah penyelamat di akhirat kelak. (Buku 4, Halaman 15, 21, 23)"
+          }
+        ]
+      }
+    ];
+
+    // Initialize/Load Player profile from localStorage or fallback
+    function loadProfile() {
+      const stored = localStorage.getItem('islamic_ethics_profile_v1');
+      if (stored) {
+        currentUser = JSON.parse(stored);
+      }
+      document.getElementById('playerName').value = currentUser.name || "";
+      updateAvatarSelectionUI();
+    }
+
+    function saveProfile() {
+      localStorage.setItem('islamic_ethics_profile_v1', JSON.stringify(currentUser));
+    }
+
+    function selectAvatar(id, char) {
+      currentUser.avatar = char;
+      updateAvatarSelectionUI();
+      sound.playTone(400, 'sine', 0.1);
+    }
+
+    function updateAvatarSelectionUI() {
+      document.querySelectorAll('.avatar-btn').forEach(btn => {
+        const icon = btn.querySelector('div').innerText;
+        if (icon === currentUser.avatar) {
+          btn.classList.add('border-amber-400', 'bg-amber-100');
+          btn.classList.remove('border-slate-100', 'bg-slate-50');
+        } else {
+          btn.classList.remove('border-amber-400', 'bg-amber-100');
+          btn.classList.add('border-slate-100', 'bg-slate-50');
+        }
+      });
+    }
+
+    // Dynamic calculator
+    function calculateTotalStars() {
+      return Object.keys(currentUser.stars).length;
+    }
+
+    // Navigation and screen switching
+    function goToScreen(screenId) {
+      // Hide all screens
+      document.getElementById('nameScreen').classList.add('hidden');
+      document.getElementById('menuScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('leaderboardScreen').classList.add('hidden');
+      document.getElementById('headerBar').classList.add('hidden');
+
+      // Show targeted screen
+      document.getElementById(screenId).classList.remove('hidden');
+      
+      if (screenId === 'menuScreen') {
+        // Prepare menu values
+        document.getElementById('playerAvatarBox').innerText = currentUser.avatar;
+        document.getElementById('playerWelcomeName').innerText = currentUser.name;
+        document.getElementById('menuTotalStars').innerText = calculateTotalStars();
+        sound.startBGM();
+      } else if (screenId === 'gameScreen' || screenId === 'leaderboardScreen') {
+        document.getElementById('headerBar').classList.remove('hidden');
+      }
+    }
+
+    function goToMenu() {
+      sound.playTone(300, 'triangle', 0.1);
+      goToScreen('menuScreen');
+    }
+
+    function selectNameAndVerify() {
+      const inputVal = document.getElementById('playerName').value.trim();
+      currentUser.name = inputVal ? inputVal : "Anak Pintar";
+      saveProfile();
+    }
+
+    function goToMenuFromStart() {
+      selectNameAndVerify();
+      sound.init(); // Make sure Context starts on first click interaction
+      sound.playVictoryFX();
+      goToScreen('menuScreen');
+    }
+
+    // Trigger on Play Now button click
+    window.goToMenu = goToMenuFromStart;
+
+    // Quest flow mechanics
+    function startBookAdventure(bookIdx) {
+      currentBookIndex = bookIdx;
+      currentQuestionIndex = 0;
+      sound.playTone(500, 'sine', 0.15);
+      
+      // Update persistent progress tracking UI
+      updateGameProgressHeader();
+      goToScreen('gameScreen');
+      loadQuestion();
+    }
+
+    function updateGameProgressHeader() {
+      const bookObj = books[currentBookIndex];
+      document.getElementById('gameCurrentBookBadge').innerText = bookObj.badge;
+      document.getElementById('gameProgressBadge').innerHTML = `<i class="fas fa-book mr-1"></i> ${currentQuestionIndex + 1} / 10`;
+      
+      const starKeyCount = Object.keys(currentUser.stars).filter(key => key.startsWith(`${currentBookIndex}-`)).length;
+      document.getElementById('gameCurrentStars').innerHTML = `<i class="fas fa-star mr-1"></i> ${starKeyCount}`;
+      
+      // Progress bar percentage
+      const percent = (currentQuestionIndex / 10) * 100;
+      document.getElementById('gameProgressBar').style.width = `${percent}%`;
+    }
+
+    function confirmExitToMenu() {
+      sound.playTone(250, 'sawtooth', 0.1);
+      showModal('exitConfirmModal');
+    }
+
+    function executeExitToMenu() {
+      hideModal('exitConfirmModal');
+      goToScreen('menuScreen');
+    }
+
+    // Load active question based on index
+    function loadQuestion() {
+      selectedActiveCardIdx = null;
+      selectedActiveMatchLeft = null;
+      selectedActiveMatchRight = null;
+      selectedActiveDragVal = null;
+      
+      // Reset matching parameters
+      correctMatchesCount = 0;
+      successfullyMatchedLeft = [];
+      successfullyMatchedRight = [];
+
+      const book = books[currentBookIndex];
+      const q = book.questions[currentQuestionIndex];
+
+      updateGameProgressHeader();
+
+      // Set bilingual title
+      document.getElementById('questionTextEng').innerText = q.qEng;
+      document.getElementById('questionTextMly').innerText = q.qMly;
+      document.getElementById('questionTypeBadge').innerText = q.type.toUpperCase();
+
+      const container = document.getElementById('interactionContainer');
+      container.innerHTML = ""; // Clear out previous style views
+
+      // Compile and render interaction layout depending on type
+      if (q.type === 'mcq') {
+        renderMCQ(q, container);
+      } else if (q.type === 'dragdrop') {
+        renderDragDrop(q, container);
+      } else if (q.type === 'matching') {
+        renderMatching(q, container);
+      } else if (q.type === 'fillblank') {
+        renderFillBlank(q, container);
+      }
+
+      // Add bounce-in effect to the active card loaded
+      const card = document.getElementById('gameCard');
+      card.classList.remove('shake-anim');
+      card.style.transform = 'scale(0.98)';
+      setTimeout(() => {
+        card.style.transform = 'scale(1)';
+      }, 100);
+    }
+
+    // MCQ Style Renderer
+    function renderMCQ(q, container) {
+      const grid = document.createElement('div');
+      grid.className = "grid grid-cols-1 gap-4";
+
+      // Shuffling correct answer positions dynamically
+      const shuffledOptions = [...q.options];
+      shuffledOptions.sort(() => Math.random() - 0.5);
+
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "btn-bounce w-full text-left p-5 rounded-2xl border-3 border-amber-100 hover:border-amber-400 bg-amber-50/50 hover:bg-amber-50 text-lg font-black text-slate-700 shadow-sm flex items-center space-x-4 transition active:scale-95";
+        btn.innerHTML = `
+          <span class="w-10 h-10 bg-amber-400 text-white rounded-full flex items-center justify-center font-black text-lg shadow-sm">${String.fromCharCode(65 + idx)}</span>
+          <span class="flex-1">${opt.text}</span>
+        `;
+        btn.onclick = () => handleAnswerSubmit(opt.correct, q.explanation, q.explanationMly);
+        grid.appendChild(btn);
+      });
+
+      container.appendChild(grid);
+    }
+
+    // Drag and Drop (Immediate response on click, beautiful dual languages!)
+    function renderDragDrop(q, container) {
+      const mainBox = document.createElement('div');
+      mainBox.className = "flex flex-col items-center justify-center space-y-6 py-4";
+
+      // The slot sentence view
+      const sentenceView = document.createElement('div');
+      sentenceView.className = "text-xl md:text-2xl font-black text-slate-700 bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 text-center w-full max-w-lg shadow-inner";
+      
+      const parts = q.blankText.split('[___]');
+      const partsMly = q.blankTextMly.split('[___]');
+      
+      sentenceView.innerHTML = `
+        <div class="mb-4">
+          ${parts[0]}
+          <span id="dragDropTargetSlot" class="inline-block bg-white border-3 border-amber-300 text-amber-600 rounded-xl px-5 py-1 min-w-[120px] text-center shadow-md transition text-lg leading-none font-black">
+            ???
+          </span>
+          ${parts[1] || ''}
+        </div>
+        <div class="text-base text-slate-400 font-bold italic border-t border-slate-200 pt-3">
+          ${partsMly[0]}
+          <span id="dragDropTargetSlotMly" class="text-amber-500 font-black">___</span>
+          ${partsMly[1] || ''}
+        </div>
+      `;
+      mainBox.appendChild(sentenceView);
+
+      // Drag option items container
+      const optionsTitle = document.createElement('div');
+      optionsTitle.className = "text-xs font-black text-slate-400 uppercase tracking-widest";
+      optionsTitle.innerText = "Select an option to fill the slot / Pilih satu pilihan:";
+      mainBox.appendChild(optionsTitle);
+
+      const itemsDiv = document.createElement('div');
+      itemsDiv.className = "flex flex-wrap gap-3 justify-center";
+
+      // Shuffle options representation
+      const shuffledOptions = [...q.dragOptions].sort(() => Math.random() - 0.5);
+
+      shuffledOptions.forEach((opt, idx) => {
+        const optBtn = document.createElement('button');
+        optBtn.id = `drag-option-${idx}`;
+        optBtn.className = "btn-bounce bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 font-black text-lg px-6 py-3 rounded-2xl shadow-sm transition active:scale-95";
+        optBtn.innerText = opt;
+        optBtn.onclick = () => {
+          sound.playTone(350, 'sine', 0.1);
+          selectedActiveDragVal = opt;
+          
+          // Reset highlights on options
+          document.querySelectorAll('button[id^="drag-option-"]').forEach(btn => {
+            btn.className = "btn-bounce bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 font-black text-lg px-6 py-3 rounded-2xl shadow-sm transition active:scale-95";
+          });
+          // Apply active highlight to selected option
+          optBtn.className = "btn-bounce bg-amber-500 text-white border-2 border-amber-600 font-black text-lg px-6 py-3 rounded-2xl shadow-md transition scale-105";
+
+          // Populate both slots
+          const slot = document.getElementById('dragDropTargetSlot');
+          slot.innerText = opt;
+          slot.className = "inline-block bg-amber-200 border-3 border-amber-500 text-amber-900 rounded-xl px-5 py-1 min-w-[120px] text-center shadow-inner transition text-lg leading-none font-black animate-bounce";
+          
+          const slotMly = document.getElementById('dragDropTargetSlotMly');
+          if (slotMly) {
+            slotMly.innerText = opt;
+          }
+
+          const isCorrect = (selectedActiveDragVal === q.correctAnswer);
+          setTimeout(() => {
+            handleAnswerSubmit(isCorrect, q.explanation, q.explanationMly);
+          }, 400); // Fast satisfying delay
+        };
+        itemsDiv.appendChild(optBtn);
+      });
+      mainBox.appendChild(itemsDiv);
+
+      container.appendChild(mainBox);
+    }
+
+    // Matching pairs (Snappy matching columns requiring all 3 items to be matched)
+    function renderMatching(q, container) {
+      const grid = document.createElement('div');
+      grid.className = "grid grid-cols-2 gap-6 py-4";
+
+      const leftCol = document.createElement('div');
+      leftCol.className = "flex flex-col space-y-3";
+      const rightCol = document.createElement('div');
+      rightCol.className = "flex flex-col space-y-3";
+
+      const shuffledLeft = [...q.left].sort(() => Math.random() - 0.5);
+      const shuffledRight = [...q.right].sort(() => Math.random() - 0.5);
+
+      shuffledLeft.forEach((val, idx) => {
+        const item = document.createElement('button');
+        item.id = `match-left-${idx}`;
+        item.className = "btn-bounce w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white font-black text-sm md:text-base text-slate-700 shadow-sm transition active:scale-95";
+        item.innerText = val;
+        item.onclick = () => {
+          if (successfullyMatchedLeft.includes(val)) return; // Already correctly paired!
+          sound.playTone(320, 'sine', 0.15);
+          resetMatchHighlight('left');
+          item.className = "btn-bounce w-full text-left p-4 rounded-xl border-2 border-indigo-400 bg-indigo-50 text-indigo-700 font-black text-sm md:text-base shadow-sm transition active:scale-95";
+          selectedActiveMatchLeft = val;
+          checkMatchPairs(q);
+        };
+        leftCol.appendChild(item);
+      });
+
+      shuffledRight.forEach((val, idx) => {
+        const item = document.createElement('button');
+        item.id = `match-right-${idx}`;
+        item.className = "btn-bounce w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white font-black text-sm md:text-base text-slate-700 shadow-sm transition active:scale-95";
+        item.innerText = val;
+        item.onclick = () => {
+          if (successfullyMatchedRight.includes(val)) return; // Already correctly paired!
+          sound.playTone(320, 'sine', 0.15);
+          resetMatchHighlight('right');
+          item.className = "btn-bounce w-full text-left p-4 rounded-xl border-2 border-purple-400 bg-purple-50 text-purple-700 font-black text-sm md:text-base shadow-sm transition active:scale-95";
+          selectedActiveMatchRight = val;
+          checkMatchPairs(q);
+        };
+        rightCol.appendChild(item);
+      });
+
+      grid.appendChild(leftCol);
+      grid.appendChild(rightCol);
+      container.appendChild(grid);
+
+      // Add instruction indicator below
+      const hint = document.createElement('div');
+      hint.className = "text-center text-xs font-bold text-slate-400 uppercase tracking-wider mt-4";
+      hint.innerHTML = `<i class="fas fa-hand-pointer mr-1"></i> Match all ${q.left.length} pairs to complete! / Padankan semua ${q.left.length} pasangan!`;
+      container.appendChild(hint);
+    }
+
+    function resetMatchHighlight(col) {
+      const startsWithStr = col === 'left' ? 'match-left-' : 'match-right-';
+      document.querySelectorAll(`button[id^="${startsWithStr}"]`).forEach(btn => {
+        // Skip elements that are already paired to keep green styles
+        if (btn.classList.contains('bg-emerald-50')) return;
+        btn.className = "btn-bounce w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white font-black text-sm md:text-base text-slate-700 shadow-sm transition active:scale-95";
+      });
+    }
+
+    function checkMatchPairs(q) {
+      if (selectedActiveMatchLeft && selectedActiveMatchRight) {
+        const correctTarget = q.pairs[selectedActiveMatchLeft];
+        const isCorrect = (selectedActiveMatchRight === correctTarget);
+        
+        if (isCorrect) {
+          // Play a happy element match chime
+          sound.playTone(523, 'sine', 0.1);
+          sound.playTone(659, 'sine', 0.15, 0.05);
+
+          // Track correct pairs
+          successfullyMatchedLeft.push(selectedActiveMatchLeft);
+          successfullyMatchedRight.push(selectedActiveMatchRight);
+
+          // Set emerald style to both matched items
+          document.querySelectorAll('button[id^="match-left-"]').forEach(btn => {
+            if (btn.innerText.trim() === selectedActiveMatchLeft) {
+              btn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50 font-black text-sm md:text-base text-emerald-700 shadow-sm opacity-80 cursor-default flex justify-between items-center";
+              btn.innerHTML = `<span>${selectedActiveMatchLeft}</span> <i class="fas fa-check-circle text-emerald-500"></i>`;
+            }
+          });
+          document.querySelectorAll('button[id^="match-right-"]').forEach(btn => {
+            if (btn.innerText.trim() === selectedActiveMatchRight) {
+              btn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50 font-black text-sm md:text-base text-emerald-700 shadow-sm opacity-80 cursor-default flex justify-between items-center";
+              btn.innerHTML = `<span>${selectedActiveMatchRight}</span> <i class="fas fa-check-circle text-emerald-500"></i>`;
+            }
+          });
+
+          // Reset selection
+          selectedActiveMatchLeft = null;
+          selectedActiveMatchRight = null;
+
+          // Check if all matched
+          if (successfullyMatchedLeft.length === q.left.length) {
+            setTimeout(() => {
+              handleAnswerSubmit(true, q.explanation, q.explanationMly);
+            }, 600);
+          }
+        } else {
+          // Wrong selection instantly pops "Try Again"
+          setTimeout(() => {
+            handleAnswerSubmit(false, q.explanation, q.explanationMly);
+          }, 300);
+        }
+      }
+    }
+
+    // Fill in the blanks (Immediate check on bubble tap, bilingual dual layout)
+    function renderFillBlank(q, container) {
+      const mainBox = document.createElement('div');
+      mainBox.className = "flex flex-col items-center justify-center space-y-6 py-4";
+
+      const sentenceView = document.createElement('div');
+      sentenceView.className = "text-xl md:text-2xl font-black text-slate-700 bg-slate-50 rounded-2xl p-6 border-2 border-dashed border-slate-300 text-center w-full max-w-lg shadow-inner";
+      
+      const parts = q.sentence.split('[___]');
+      const partsMly = q.sentenceMly.split('[___]');
+      sentenceView.innerHTML = `
+        <div class="mb-4">
+          ${parts[0]}
+          <span id="blankOutputSlot" class="inline-block bg-white border-3 border-amber-300 text-amber-600 rounded-xl px-4 py-1 min-w-[120px] text-center shadow-md text-lg leading-none font-black">
+            ???
+          </span>
+          ${parts[1] || ''}
+        </div>
+        <div class="text-base text-slate-400 font-bold italic border-t border-slate-200 pt-3">
+          ${partsMly[0]}
+          <span id="blankOutputSlotMly" class="text-amber-500 font-black">___</span>
+          ${partsMly[1] || ''}
+        </div>
+      `;
+      mainBox.appendChild(sentenceView);
+
+      // Choice bubbles below
+      const optionsTitle = document.createElement('div');
+      optionsTitle.className = "text-xs font-black text-slate-400 uppercase tracking-widest";
+      optionsTitle.innerText = "Select the correct word / Pilih perkataan betul:";
+      mainBox.appendChild(optionsTitle);
+
+      const bubblesDiv = document.createElement('div');
+      bubblesDiv.className = "flex flex-wrap gap-4 justify-center";
+
+      const shuffledChoices = [...q.choices].sort(() => Math.random() - 0.5);
+
+      shuffledChoices.forEach((choice, idx) => {
+        const bubble = document.createElement('button');
+        bubble.id = `fill-bubble-${idx}`;
+        bubble.className = "btn-bounce bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-black text-lg px-6 py-3.5 rounded-full shadow-md transition transform active:scale-95";
+        bubble.innerText = choice;
+        bubble.onclick = () => {
+          sound.playTone(360, 'sine', 0.1);
+          
+          // Clear highlight on all bubbles
+          document.querySelectorAll('button[id^="fill-bubble-"]').forEach(btn => {
+            btn.className = "btn-bounce bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-black text-lg px-6 py-3.5 rounded-full shadow-md transition transform active:scale-95";
+          });
+          // Apply highlight
+          bubble.className = "btn-bounce bg-sky-500 text-white border-2 border-sky-600 font-black text-lg px-6 py-3.5 rounded-full shadow-lg transition transform scale-105 active:scale-95";
+
+          const slot = document.getElementById('blankOutputSlot');
+          slot.innerText = choice;
+          slot.className = "inline-block bg-sky-200 border-3 border-sky-500 text-sky-900 rounded-xl px-4 py-1 min-w-[120px] text-center shadow-inner text-lg leading-none font-black animate-bounce";
+          
+          const slotMly = document.getElementById('blankOutputSlotMly');
+          if (slotMly) {
+            slotMly.innerText = choice;
+          }
+
+          const isCorrect = (choice === q.correctAnswer);
+          setTimeout(() => {
+            handleAnswerSubmit(isCorrect, q.explanation, q.explanationMly);
+          }, 400); // Instant feedback transition
+        };
+        bubblesDiv.appendChild(bubble);
+      });
+      bubblesDiv.className = "flex flex-wrap gap-4 justify-center";
+      mainBox.appendChild(bubblesDiv);
+
+      container.appendChild(mainBox);
+    }
+
+    // Global Action Handlers upon click or submit
+    function handleAnswerSubmit(isCorrect, explanationEng, explanationMly) {
+      if (isCorrect) {
+        sound.playTone(300, 'sine', 0.1);
+        sound.playCorrectFX();
+        // Record score stars earned
+        currentUser.stars[`${currentBookIndex}-${currentQuestionIndex}`] = true;
+        saveProfile();
+
+        // Canvas Firework Trigger
+        startFireworksCelebration();
+
+        // Update Explanations UI inside modal
+        document.getElementById('correctExplanation').innerHTML = `
+          <div class="text-slate-700 font-bold leading-relaxed mb-3">${explanationEng}</div>
+          <div class="text-slate-400 font-medium italic border-t border-slate-100 pt-2 text-xs">${explanationMly}</div>
+        `;
+        showModal('successModal');
+      } else {
+        sound.playWrongFX();
+        // Trigger subtle shake animation on card
+        const card = document.getElementById('gameCard');
+        card.classList.add('shake-anim');
+        setTimeout(() => {
+          card.classList.remove('shake-anim');
+        }, 600);
+
+        // Customize simple hints for retry popup
+        document.getElementById('wrongHintText').innerHTML = `
+          <div class="text-slate-600 font-bold">Hint: Re-read the book lesson carefully. Your choice was not the ideal Islamic practice!</div>
+          <div class="text-rose-400 font-medium italic mt-1 text-xs">Petunjuk: Cuba lagi! Fikirkan tujuan murni yang diajarkan dalam buku teks.</div>
+        `;
+        showModal('tryAgainModal');
+      }
+    }
+
+    // Success Modal navigation click
+    function handleSuccessModalNext() {
+      hideModal('successModal');
+      
+      if (currentQuestionIndex < 9) {
+        currentQuestionIndex++;
+        loadQuestion();
+      } else {
+        // Completed Book Adventure successfully
+        sound.playVictoryFX();
+        document.getElementById('completionPlayerName').innerText = currentUser.name;
+        showModal('completionModal');
+        addScoreToLeaderboard(currentUser.name, calculateTotalStars());
+      }
+    }
+
+    function exitQuestToMenu() {
+      hideModal('completionModal');
+      goToScreen('menuScreen');
+    }
+
+    // Modal Control Utils (No browser built-in alert dependency)
+    function showModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.querySelector('div').classList.remove('scale-95');
+      modal.querySelector('div').classList.add('scale-100');
+    }
+
+    // Fixed implementation to prevent unexpected animation issues
+    function hideModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.querySelector('div').classList.remove('scale-100');
+      modal.querySelector('div').classList.add('scale-95');
+    }
+
+    function hideTryAgainModal() {
+      hideModal('tryAgainModal');
+      // Redo active question to maintain perfect gamification flow
+      loadQuestion();
+    }
+
+    // Canvas Fireworks & Ribbon Confetti Engine
+    const canvas = document.getElementById('celebrationCanvas');
+    const ctx = canvas.getContext('2d');
+    let animationFrameId = null;
+    let particles = [];
+
+    // Resize canvas dynamically keeping full responsive ratios
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 4;
+        this.speedX = (Math.random() - 0.5) * 12;
+        this.speedY = (Math.random() - 0.5) * 12 - 5;
+        this.gravity = 0.25;
+        this.color = `hsl(${Math.random() * 360}, 90%, 65%)`;
+        this.life = 1.0;
+        this.decay = Math.random() * 0.015 + 0.01;
+        this.type = Math.random() > 0.4 ? 'ribbon' : 'confetti';
+        this.angle = Math.random() * Math.PI * 2;
+        this.angleSpeed = (Math.random() - 0.5) * 0.2;
+      }
+
+      update() {
+        this.speedY += this.gravity;
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.life -= this.decay;
+        this.angle += this.angleSpeed;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.life;
+
+        if (this.type === 'ribbon') {
+          // Draw curvy ribbon
+          ctx.beginPath();
+          ctx.moveTo(-10, 0);
+          ctx.bezierCurveTo(-5, -5, 5, 5, 10, 0);
+          ctx.strokeStyle = this.color;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        } else {
+          // Draw standard confetti square/circle
+          ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+        }
+        ctx.restore();
+      }
+    }
+
+    function startFireworksCelebration() {
+      particles = [];
+      const burstCount = 120;
+      // Spawn two source origins
+      const originLeftX = window.innerWidth * 0.25;
+      const originRightX = window.innerWidth * 0.75;
+      const originY = window.innerHeight * 0.5;
+
+      for (let i = 0; i < burstCount / 2; i++) {
+        particles.push(new Particle(originLeftX, originY));
+        particles.push(new Particle(originRightX, originY));
+      }
+
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      animateCelebration();
+    }
+
+    function animateCelebration() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, index) => {
+        p.update();
+        p.draw();
+        if (p.life <= 0) {
+          particles.splice(index, 1);
+        }
+      });
+
+      if (particles.length > 0) {
+        animationFrameId = requestAnimationFrame(animateCelebration);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // Music control functions
+    function toggleMusic() {
+      sound.muted = !sound.muted;
+      const icon = document.getElementById('musicIcon');
+      if (sound.muted) {
+        icon.className = "fas fa-volume-mute text-xl text-rose-500";
+        sound.stopBGM();
+      } else {
+        icon.className = "fas fa-volume-up text-xl text-amber-500";
+        sound.startBGM();
+      }
+    }
+
+    // Set custom master volume
+    function changeVolume(val) {
+      sound.setVolume(parseFloat(val));
+    }
+
+    // Leaderboard mechanics (In-memory mock database persistent with localStorage fallback)
+    const defaultRankings = [
+      { name: "AHMAD", score: 38 },
+      { name: "RANIA", score: 35 },
+      { name: "FARID", score: 30 },
+      { name: "AMIRA", score: 25 },
+      { name: "ZIKRI", score: 18 }
+    ];
+
+    function showLeaderboard() {
+      sound.playTone(380, 'triangle', 0.1);
+      
+      let scores = localStorage.getItem('islamic_quest_rankings');
+      if (!scores) {
+        scores = JSON.stringify(defaultRankings);
+        localStorage.setItem('islamic_quest_rankings', scores);
+      }
+      
+      const tableBody = document.getElementById('leaderboardTableBody');
+      tableBody.innerHTML = "";
+
+      const ranks = JSON.parse(scores);
+      ranks.sort((a, b) => b.score - a.score);
+
+      ranks.slice(0, 7).forEach((player, idx) => {
+        const row = document.createElement('tr');
+        row.className = "border-b border-purple-100 py-3";
+        
+        let medal = idx + 1;
+        if (idx === 0) medal = "🥇";
+        else if (idx === 1) medal = "🥈";
+        else if (idx === 2) medal = "🥉";
+
+        row.innerHTML = `
+          <td class="py-3 text-lg">${medal}</td>
+          <td class="py-3 text-slate-800 uppercase font-black">${player.name}</td>
+          <td class="py-3 text-right text-amber-500 font-black"><i class="fas fa-star mr-1"></i>${player.score}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      goToScreen('leaderboardScreen');
+    }
+
+    function addScoreToLeaderboard(name, score) {
+      let scores = localStorage.getItem('islamic_quest_rankings');
+      let ranks = scores ? JSON.parse(scores) : [...defaultRankings];
+
+      // If exists update, otherwise insert
+      const existing = ranks.find(r => r.name.toUpperCase() === name.toUpperCase());
+      if (existing) {
+        if (score > existing.score) existing.score = score;
+      } else {
+        ranks.push({ name: name.toUpperCase(), score: score });
+      }
+
+      localStorage.setItem('islamic_quest_rankings', JSON.stringify(ranks));
+    }
+
+    // Initialize triggers on page load
+    window.onload = function() {
+      loadProfile();
+      goToScreen('nameScreen');
+    };
+  </script>
+</body>
+</html>

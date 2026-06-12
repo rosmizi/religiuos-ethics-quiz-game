@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buddhist Ethics & Character Quiz - Kembara Akhlak Mulia</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            kids: ['Fredoka One', 'Quicksand', 'sans-serif'],
+          },
+          colors: {
+            playful: {
+              yellow: '#FFDE4D',
+              orange: '#FF8A08',
+              pink: '#FFC0D9',
+              purple: '#8B5FBF',
+              blue: '#4D96FF',
+              green: '#6BCB77',
+              dark: '#2C302E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      user-select: none;
+    }
+    .font-kids-title {
+      font-family: 'Fredoka One', cursive;
+    }
+    .custom-gradient {
+      background: linear-gradient(135deg, #FFEFBA 0%, #FFFFFF 100%);
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 24px;
+      border-width: 12px 12px 0;
+      border-style: solid;
+      border-color: #ffffff transparent;
+      display: block;
+      width: 0;
+    }
+    /* Floating Animations */
+    @keyframes bounce-slow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-anim {
+      animation: bounce-slow 4s ease-in-out infinite;
+    }
+    /* Pulse glow button */
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(77, 150, 255, 0.4); }
+      50% { transform: scale(1.03); box-shadow: 0 0 15px 5px rgba(77, 150, 255, 0.2); }
+    }
+    .pulse-glow-btn {
+      animation: pulse-glow 2s infinite;
+    }
+    /* Confetti/Fireworks Canvas */
+    #canvas-celebrate {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="bg-indigo-900 text-slate-800 min-h-screen relative overflow-x-hidden p-0 m-0">
+
+  <!-- Background Animated Orbs for Playful Feeling -->
+  <div class="absolute -top-20 -left-20 w-80 h-80 bg-pink-400 rounded-full mix-blend-multiply filter blur-2xl opacity-30 animate-pulse"></div>
+  <div class="absolute top-1/3 -right-20 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-2xl opacity-30 animate-pulse" style="animation-delay: 2s;"></div>
+  <div class="absolute -bottom-20 left-1/4 w-96 h-96 bg-yellow-400 rounded-full mix-blend-multiply filter blur-2xl opacity-20 animate-pulse" style="animation-delay: 4s;"></div>
+
+  <!-- FIREWORKS CANVAS FOR SUCCESS FEEDBACK -->
+  <canvas id="canvas-celebrate" class="hidden"></canvas>
+
+  <!-- ==================== MAIN APP CONTAINERS ==================== -->
+  <div class="max-w-6xl mx-auto min-h-screen flex flex-col justify-between p-3 md:p-6 relative z-10">
+
+    <!-- TOP CONTROL HEADER BAR -->
+    <header class="w-full bg-white/90 backdrop-blur-md rounded-2xl md:rounded-3xl p-3 md:p-4 mb-4 shadow-xl border-4 border-indigo-200/50 flex flex-wrap gap-3 items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl md:text-4xl">☸️</span>
+        <div>
+          <h1 class="font-kids-title text-indigo-900 text-lg md:text-2xl tracking-wide">Kembara Akhlak Mulia</h1>
+          <p class="text-xs md:text-sm font-bold text-indigo-500 italic">Noble Virtues Explorer Game</p>
+        </div>
+      </div>
+
+      <!-- AUDIO CONTROLLER PANEL -->
+      <div class="flex items-center gap-2">
+        <button id="btn-music-toggle" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold py-2 px-3 md:px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all">
+          <i class="fa-solid fa-music"></i>
+          <span>MUSIC: OFF</span>
+        </button>
+        <button id="btn-booster" class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold py-2 px-3 md:px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all">
+          <i class="fa-solid fa-volume-high"></i>
+          <span>BOOSTER: NORMAL</span>
+        </button>
+        <button id="btn-hall-fame" class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-bold py-2 px-3 md:px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all">
+          🏆 <span>LEADERBOARD</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 1. LOGIN / ENTRY SCREEN -->
+    <!-- ========================================== -->
+    <main id="screen-login" class="flex-grow flex flex-col items-center justify-center my-auto">
+      <div class="w-full max-w-2xl bg-white rounded-3xl p-6 md:p-10 shadow-2xl border-8 border-indigo-300 text-center float-anim">
+        <span class="text-6xl md:text-7xl block mb-4">🌟</span>
+        <h2 class="font-kids-title text-indigo-900 text-3xl md:text-5xl mb-2">Selamat Datang!</h2>
+        <h3 class="font-bold text-indigo-600 text-lg md:text-2xl italic mb-6">Welcome to the Noble Character Journey!</h3>
+
+        <!-- Dwi-Bahasa Instructions -->
+        <div class="mb-8 p-4 bg-indigo-50 rounded-2xl border-2 border-indigo-100 text-center text-sm md:text-base">
+          <p class="font-extrabold text-indigo-900 text-base md:text-lg">Please select an avatar and write down your name to begin!</p>
+          <p class="font-bold text-indigo-700 italic border-t border-indigo-200/50 pt-2 mt-2">Sila pilih watak anda dan masukkan nama untuk bermula!</p>
+        </div>
+
+        <!-- Name Input -->
+        <div class="mb-8 max-w-md mx-auto">
+          <label class="block text-left text-slate-700 font-extrabold text-base mb-2">
+            Player Name / <span class="italic text-indigo-600 font-bold text-sm">Nama Pemain</span>:
+          </label>
+          <input type="text" id="input-player-name" maxlength="15" placeholder="Enter your name..." class="w-full text-center font-bold text-xl p-4 border-4 border-indigo-200 rounded-2xl focus:outline-none focus:border-indigo-500 text-indigo-900 shadow-inner">
+        </div>
+
+        <!-- Avatar Selection Grid -->
+        <div class="mb-8">
+          <label class="block text-slate-700 font-extrabold text-base mb-3">
+            Choose Your Adventurer Avatar / <span class="italic text-indigo-600 font-bold text-sm">Pilih Watak Pengembara</span>:
+          </label>
+          <div class="grid grid-cols-4 gap-3 max-w-md mx-auto" id="avatar-grid">
+            <!-- Avatars dynamically created -->
+          </div>
+        </div>
+
+        <!-- Start Button -->
+        <button id="btn-start-game" class="pulse-glow-btn bg-green-500 hover:bg-green-600 text-white font-kids-title text-2xl md:text-3xl py-4 px-10 rounded-2xl shadow-lg transform transition active:scale-95 w-full max-w-sm">
+          PLAY GAME! / <span class="italic text-yellow-300 font-bold block text-lg">MAIN SEKARANG!</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 2. LEVEL SELECT / DASHBOARD SCREEN -->
+    <!-- ========================================== -->
+    <main id="screen-level-select" class="hidden flex-grow flex flex-col justify-center my-auto">
+      <div class="w-full bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-8 border-indigo-300">
+        <!-- Dashboard Header -->
+        <div class="flex flex-col md:flex-row justify-between items-center border-b-4 border-indigo-100 pb-4 mb-6 gap-3">
+          <div class="text-center md:text-left">
+            <h2 class="font-kids-title text-indigo-900 text-2xl md:text-4xl">Choose Your Learning Mission!</h2>
+            <h3 class="font-bold text-indigo-600 text-base md:text-lg italic">Pilih Misi Pembelajaran Anda!</h3>
+          </div>
+          <div class="bg-indigo-100 px-5 py-3 rounded-2xl border-2 border-indigo-200 flex items-center gap-3">
+            <span class="text-3xl" id="dash-player-emoji">⭐</span>
+            <div>
+              <p class="font-extrabold text-indigo-900 text-sm">Adventurer: <span id="dash-player-name">Player</span></p>
+              <p class="text-xs font-bold text-indigo-600">Sedia untuk bermula! / Ready to start!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Levels Grid (4 Books mapped to 4 Levels) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="levels-container">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Reset Progress Utility & Logout -->
+        <div class="mt-8 flex justify-between gap-4">
+          <button id="btn-logout" class="bg-slate-500 hover:bg-slate-600 active:scale-95 text-white font-bold py-2 px-5 rounded-xl text-sm shadow-md transition-all">
+            <i class="fa-solid fa-right-from-bracket"></i> Switch Profile / <span class="italic font-normal">Tukar Profil</span>
+          </button>
+          <button id="btn-reset-data" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 px-5 rounded-xl text-sm border-2 border-rose-300 transition-all active:scale-95">
+            ♻️ Reset Highscores / <span class="italic font-normal">Padam Rekod</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 3. GAMEPLAY SCREEN -->
+    <!-- ========================================== -->
+    <main id="screen-gameplay" class="hidden flex-grow flex flex-col justify-between my-auto gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        
+        <!-- SIDEBAR: Interactive Guide Character speaking to the kid -->
+        <div class="lg:col-span-1 bg-gradient-to-br from-indigo-100 to-indigo-50 rounded-3xl p-5 border-4 border-indigo-200/50 flex flex-row lg:flex-col items-center justify-start gap-4">
+          <div class="flex flex-col items-center">
+            <div id="guide-avatar-frame" class="w-24 h-24 bg-white rounded-full border-4 border-indigo-400 flex items-center justify-center text-5xl shadow-md float-anim">
+              🧑‍🏫
+            </div>
+            <h4 id="guide-name" class="font-kids-title text-indigo-900 text-sm mt-2 text-center">Mr. Suriya</h4>
+            <span class="text-[10px] font-bold text-indigo-500 bg-white px-2 py-0.5 rounded-full border border-indigo-200">GAME GUIDE</span>
+          </div>
+
+          <!-- Dynamic Speech Bubble -->
+          <div class="relative bg-white p-4 rounded-2xl border-2 border-indigo-200 shadow-md flex-grow lg:w-full">
+            <div class="bubble-arrow hidden lg:block absolute left-1/2 -top-3 transform -translate-x-1/2 w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[12px] border-b-white"></div>
+            <div class="bubble-arrow block lg:hidden absolute -left-3 top-1/2 transform -translate-y-1/2 w-0 h-0 border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent border-r-[12px] border-r-white"></div>
+            
+            <p id="guide-speech" class="text-xs md:text-sm font-extrabold text-slate-700 leading-relaxed text-center lg:text-left">
+              "Welcome to our study group! Let's examine this carefully."
+            </p>
+            <p id="guide-speech-my" class="text-[11px] md:text-xs font-bold text-indigo-600 italic border-t border-slate-100 pt-2 mt-2 text-center lg:text-left">
+              "Selamat datang ke kumpulan belajar kami! Mari kita kaji perkara ini dengan teliti."
+            </p>
+          </div>
+        </div>
+
+        <!-- MAIN QUIZ PANEL -->
+        <div class="lg:col-span-3 bg-white rounded-3xl p-4 md:p-8 shadow-2xl border-8 border-indigo-300 relative flex flex-col justify-between">
+          <!-- Top Tracker bar inside gameplay -->
+          <div class="flex items-center justify-between border-b-4 border-indigo-100 pb-3 mb-5">
+            <div class="flex items-center gap-2">
+              <span id="game-badge" class="bg-indigo-600 text-white font-extrabold text-xs px-3 py-1 rounded-full">LEVEL 1</span>
+              <span id="question-index" class="text-sm font-bold text-slate-500">Q: 1/10</span>
+            </div>
+            
+            <!-- Progress Bar / Dot indicators -->
+            <div class="flex gap-1" id="dots-container">
+              <!-- Dynamically populated circles displaying accurate state of progress -->
+            </div>
+
+            <!-- Score & Combo Streak -->
+            <div class="flex items-center gap-3">
+              <div class="bg-amber-400 text-slate-900 font-extrabold text-sm px-3 py-1 rounded-full border border-amber-500">
+                ⭐ <span id="game-score">0</span>
+              </div>
+              <div id="combo-streak" class="hidden bg-rose-500 text-white font-extrabold text-xs px-3 py-1 rounded-full animate-bounce">
+                🔥 COMBO: <span id="combo-count">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- The Question Content in Dwi-Bahasa -->
+          <div class="mb-8">
+            <!-- English Question -->
+            <div id="question-text-en" class="text-slate-800 font-kids-title text-xl md:text-2xl leading-normal text-left mb-4">
+              According to Buddhist teachings, what does the 'blind men and the elephant' story tell us about people?
+            </div>
+            <!-- Malay Question -->
+            <div id="question-text-my" class="text-indigo-700 font-bold text-base md:text-lg italic text-left border-t border-indigo-100 pt-3">
+              Menurut ajaran Buddha, apakah yang diceritakan oleh kisah 'orang buta dan gajah' mengenai manusia?
+            </div>
+          </div>
+
+          <!-- MCQ Options Area -->
+          <div class="grid grid-cols-1 gap-4" id="options-container">
+            <!-- Shuffled options dynamically generated as kid-friendly buttons -->
+          </div>
+
+          <!-- Bottom Nav Controls -->
+          <div class="flex items-center justify-between border-t border-slate-100 pt-4 mt-6">
+            <button id="btn-gameplay-back" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-bold py-2.5 px-6 rounded-xl text-sm transition-all flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i> Exit Mission / <span class="italic font-normal">Keluar Misi</span>
+            </button>
+            <div class="text-xs text-slate-400 font-bold">
+              Neutral Education Guardrail Active • Tiada Unsur Doktrin Agama Peribadi
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 4. RESULTS SCREEN -->
+    <!-- ========================================== -->
+    <main id="screen-results" class="hidden flex-grow flex flex-col items-center justify-center my-auto">
+      <div class="w-full max-w-2xl bg-white rounded-3xl p-6 md:p-10 shadow-2xl border-8 border-indigo-300 text-center">
+        <!-- Star animation panel based on high score -->
+        <div class="mb-6 flex justify-center gap-4 text-5xl md:text-6xl" id="results-stars">
+          <span id="star-1" class="text-slate-200 transition-all duration-500 scale-75 transform">⭐</span>
+          <span id="star-2" class="text-slate-200 transition-all duration-500 scale-75 transform">⭐</span>
+          <span id="star-3" class="text-slate-200 transition-all duration-500 scale-75 transform">⭐</span>
+        </div>
+
+        <h2 class="font-kids-title text-indigo-900 text-3xl md:text-4xl mb-1">Mission Completed!</h2>
+        <h3 class="font-bold text-indigo-600 text-lg md:text-2xl italic mb-6">Misi Selesai dengan Cemerlang!</h3>
+
+        <div id="results-medal-container" class="mb-6">
+          <span class="text-7xl block animate-bounce" id="results-medal">🏆</span>
+        </div>
+
+        <!-- Evaluation metrics grid -->
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8 bg-indigo-50 p-6 rounded-2xl border-2 border-indigo-200">
+          <div class="text-center">
+            <p class="text-xs font-bold text-indigo-500 uppercase">Total Score / <span class="italic block">Jumlah Skor</span></p>
+            <p class="font-kids-title text-indigo-900 text-3xl" id="results-total-score">100</p>
+          </div>
+          <div class="text-center border-l-2 border-indigo-200">
+            <p class="text-xs font-bold text-indigo-500 uppercase">Accuracy / <span class="italic block">Ketepatan</span></p>
+            <p class="font-kids-title text-indigo-900 text-3xl" id="results-accuracy">100%</p>
+          </div>
+        </div>
+
+        <!-- Feedback character speech -->
+        <div class="bg-indigo-900 text-white p-4 rounded-2xl mb-8 border-4 border-indigo-400">
+          <p id="results-feedback-en" class="font-bold text-sm md:text-base">"Amazing effort, little scholar! You have gathered noble wisdom!"</p>
+          <p id="results-feedback-my" class="font-bold text-xs md:text-sm italic text-indigo-200 border-t border-indigo-500/50 pt-2 mt-2">"Usaha yang luar biasa, sarjana cilik! Anda telah mengumpul kebijaksanaan murni!"</p>
+        </div>
+
+        <!-- Nav Controls -->
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <button id="btn-results-retry" class="bg-green-500 hover:bg-green-600 active:scale-95 text-white font-kids-title text-xl py-4 px-8 rounded-2xl shadow-md transition-all">
+            Play Set Again / <span class="italic font-bold block text-sm text-yellow-200">Cuba Lagi Set Ini</span>
+          </button>
+          <button id="btn-results-back" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-kids-title text-xl py-4 px-8 rounded-2xl shadow-md transition-all">
+            Back to Levels / <span class="italic font-bold block text-sm text-indigo-200">Kembali ke Tahap</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 5. LEADERBOARD / HALL OF FAME SCREEN -->
+    <!-- ========================================== -->
+    <main id="screen-hall-fame" class="hidden flex-grow flex flex-col justify-center my-auto">
+      <div class="w-full bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-8 border-indigo-300">
+        <div class="text-center mb-6">
+          <span class="text-5xl">🏆</span>
+          <h2 class="font-kids-title text-indigo-900 text-3xl md:text-4xl">Leaderboard Hall of Fame</h2>
+          <h3 class="font-bold text-indigo-600 text-base md:text-lg italic">Dewan Sanjungan - Rekod Markah Tertinggi</h3>
+        </div>
+
+        <!-- Table Container -->
+        <div class="bg-indigo-50 border-4 border-indigo-100 rounded-2xl p-2 md:p-4 max-w-2xl mx-auto overflow-hidden">
+          <div class="grid grid-cols-12 font-extrabold text-indigo-950 bg-indigo-200 p-3 rounded-xl mb-3 text-sm md:text-base">
+            <div class="col-span-2 text-center">Rank</div>
+            <div class="col-span-2 text-center">Avatar</div>
+            <div class="col-span-5">Adventurer Name</div>
+            <div class="col-span-3 text-center">Score</div>
+          </div>
+
+          <div class="flex flex-col gap-2 max-h-80 overflow-y-auto" id="leaderboard-rows">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+
+        <div class="mt-8 text-center">
+          <button id="btn-close-hall-fame" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-kids-title text-xl py-3 px-8 rounded-xl transition-all shadow-md">
+            Return / <span class="italic font-bold block text-sm text-indigo-200">Kembali</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="w-full text-center py-4 text-white/70 text-xs font-bold mt-4 flex flex-col gap-1">
+      <p>© 2026 Malaysia Buddhist Ethics Kids Edu-Game Project • Dwi-Bahasa Learning Companion</p>
+      <p>Created securely without external network dependencies. Standard Malaysian Malay & English terminology applied.</p>
+    </footer>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- CUSTOM OVERLAY POPUPS (MODALS) -->
+  <!-- ========================================== -->
+
+  <!-- 1. CUSTOM EXIT CONFIRMATION POPUP MODAL -->
+  <div id="popup-exit-confirm" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 md:p-8 text-center border-8 border-rose-400 animate-bounce-slow">
+      <span class="text-6xl block mb-3">⚠️</span>
+      <h3 class="font-kids-title text-rose-600 text-2xl mb-1">Return to Main Menu?</h3>
+      <h4 class="font-bold text-indigo-600 text-lg italic mb-6">Kembali ke Menu Utama?</h4>
+
+      <p class="text-slate-600 font-extrabold text-sm mb-4 leading-relaxed">
+        Your current mission progress will be lost. Are you sure you want to stop this quest?
+      </p>
+      <p class="text-rose-500 font-bold italic text-xs mb-6 border-t border-rose-100 pt-3">
+        Kemajuan misi semasa anda akan dipadamkan. Adakah anda pasti ingin menghentikan pengembaraan ini?
+      </p>
+
+      <div class="flex gap-4">
+        <button id="btn-exit-cancel" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-bold py-3 px-6 rounded-xl flex-1 transition-all">
+          No, Continue! / <span class="italic font-bold block text-xs">Tidak, Teruskan!</span>
+        </button>
+        <button id="btn-exit-confirm" class="bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-6 rounded-xl flex-1 transition-all">
+          Yes, Exit / <span class="italic font-bold block text-xs">Ya, Keluar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. FACTUAL INFO SUCCESS MODAL (EXPLAIN ON SUCCESS) -->
+  <div id="popup-fact-info" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-2xl bg-white rounded-3xl p-6 md:p-8 text-center border-8 border-green-400 flex flex-col gap-4 relative">
+      <span class="text-5xl md:text-6xl block">🎉 TAHNIAH! / EXCELLENT!</span>
+      
+      <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4 text-left">
+        <h4 class="text-green-800 font-extrabold text-lg flex items-center gap-2 mb-2">
+          📖 Factual background context / <span class="italic text-indigo-600">Maklumat Tambahan</span>:
+        </h4>
+        <div class="text-slate-700 space-y-4 text-sm md:text-base leading-relaxed">
+          <p id="fact-content-en" class="font-extrabold text-slate-800">
+            Fact loading...
+          </p>
+          <p id="fact-content-my" class="font-bold text-indigo-700 italic border-t border-green-200/50 pt-3">
+            Memuatkan maklumat...
+          </p>
+        </div>
+      </div>
+
+      <button id="btn-fact-next" class="pulse-glow-btn bg-green-500 hover:bg-green-600 text-white font-kids-title text-xl py-3.5 px-8 rounded-2xl transition-all self-center w-full max-w-xs shadow-md">
+        Next Question / <span class="italic font-bold block text-sm text-yellow-200">Seterusnya</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. CUBA LAGI RETRY POPUP MODAL -->
+  <div id="popup-retry" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 md:p-8 text-center border-8 border-amber-400">
+      <span class="text-6xl block mb-3">💡</span>
+      <h3 class="font-kids-title text-amber-600 text-2xl mb-1">Cuba Lagi! / Try Again!</h3>
+      <h4 class="font-bold text-indigo-600 text-lg italic mb-6">Do not discourage yourself! Keep studying!</h4>
+
+      <p class="text-slate-600 font-extrabold text-sm mb-4 leading-relaxed">
+        Let's look closely at the question parameters. Take another attempt! Your progress is kept safe.
+      </p>
+      <p class="text-amber-600 font-bold italic text-xs mb-6 border-t border-amber-100 pt-3">
+        Mari kaji semula parameter soalan secara terperinci. Ambil peluang kedua! Kemajuan anda kekal selamat.
+      </p>
+
+      <button id="btn-retry-close" class="pulse-glow-btn bg-amber-500 hover:bg-amber-600 text-white font-kids-title text-xl py-3.5 px-8 rounded-2xl transition-all w-full shadow-md">
+        Try Again / <span class="italic font-bold block text-sm text-yellow-100">Cuba Semula</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. CUSTOM RESET SUCCESS POPUP MODAL -->
+  <div id="popup-reset-success" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 md:p-8 text-center border-8 border-indigo-400">
+      <span class="text-6xl block mb-3">♻️</span>
+      <h3 class="font-kids-title text-indigo-600 text-2xl mb-1">Scores Reset!</h3>
+      <h4 class="font-bold text-indigo-500 text-lg italic mb-6">Rekod Skor Dipadamkan!</h4>
+
+      <p class="text-slate-600 font-extrabold text-sm mb-6 leading-relaxed">
+        All your stars and highscores have been successfully cleared. You can start fresh now!
+      </p>
+
+      <button id="btn-reset-success-close" class="pulse-glow-btn bg-indigo-500 hover:bg-indigo-600 text-white font-kids-title text-xl py-3.5 px-8 rounded-2xl transition-all w-full shadow-md">
+        Awesome / <span class="italic font-bold block text-sm text-indigo-200">Selesai</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== WEB AUDIO SYNTH ENGINE CODE ==================== -->
+  <script>
+    // State management variables
+    let audioCtx = null;
+    let bgmInterval = null;
+    let isMusicOn = false;
+    let currentVolumeLevel = 'normal'; // normal, loud
+    let bgmCurrentStep = 0;
+
+    // Chord Progression Loops: Cmaj - Gmaj - Amin - Fmaj arpeggios
+    const chords = [
+      [261.63, 329.63, 392.00, 523.25], // C4, E4, G4, C5 (C Major)
+      [196.00, 246.94, 293.66, 392.00], // G3, B3, D4, G4 (G Major)
+      [220.00, 261.63, 329.63, 440.00], // A3, C4, E4, A4 (A Minor)
+      [174.61, 220.00, 261.63, 349.23]  // F3, A3, C4, F4 (F Major)
+    ];
+
+    function initAudioContext() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.warn("Web Audio API not supported or blocked: ", e);
+      }
+    }
+
+    function getVolumeMultiplier() {
+      return currentVolumeLevel === 'loud' ? 0.35 : 0.15;
+    }
+
+    function playSynthSFX(type) {
+      initAudioContext();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      const vol = getVolumeMultiplier();
+
+      if (type === 'click') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.1);
+        gainNode.gain.setValueAtTime(vol, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } 
+      else if (type === 'correct') {
+        osc.type = 'sine';
+        // Ascending chime scale
+        gainNode.gain.setValueAtTime(vol, now);
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        });
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } 
+      else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(80, now + 0.4);
+        gainNode.gain.setValueAtTime(vol, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } 
+      else if (type === 'victory') {
+        // Grand festive chime sequence
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.type = 'triangle';
+
+        gainNode.gain.setValueAtTime(vol, now);
+        gain2.gain.setValueAtTime(vol, now);
+
+        const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+        scale.forEach((freq, idx) => {
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          osc2.frequency.setValueAtTime(freq * 1.5, now + idx * 0.1);
+        });
+
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+        gain2.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 1.3);
+        osc2.stop(now + 1.3);
+      }
+    }
+
+    // Gentle arpeggiated music loop
+    function startBGMLoop() {
+      if (bgmInterval) clearInterval(bgmInterval);
+      bgmInterval = setInterval(() => {
+        if (!isMusicOn) return;
+        initAudioContext();
+        if (!audioCtx) return;
+
+        const chordIndex = Math.floor(bgmCurrentStep / 8) % chords.length;
+        const noteIndex = bgmCurrentStep % 4;
+        const noteFreq = chords[chordIndex][noteIndex];
+
+        // Bassline addition for richness
+        const bassFreq = chords[chordIndex][0] / 2;
+
+        const oscNote = audioCtx.createOscillator();
+        const gainNote = audioCtx.createGain();
+
+        oscNote.connect(gainNote);
+        gainNote.connect(audioCtx.destination);
+
+        oscNote.type = 'sine';
+        oscNote.frequency.value = noteFreq;
+
+        const volMult = getVolumeMultiplier();
+        const now = audioCtx.currentTime;
+
+        gainNote.gain.setValueAtTime(volMult * 0.4, now);
+        gainNote.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+        oscNote.start(now);
+        oscNote.stop(now + 0.4);
+
+        // Only play bass tone on first step of chord transitions
+        if (noteIndex === 0) {
+          const oscBass = audioCtx.createOscillator();
+          const gainBass = audioCtx.createGain();
+          
+          oscBass.connect(gainBass);
+          gainBass.connect(audioCtx.destination);
+          
+          oscBass.type = 'triangle';
+          oscBass.frequency.value = bassFreq;
+          
+          gainBass.gain.setValueAtTime(volMult * 0.3, now);
+          gainBass.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+          
+          oscBass.start(now);
+          oscBass.stop(now + 0.7);
+        }
+
+        bgmCurrentStep++;
+      }, 250); // 120 BPM quarter notes
+    }
+
+    function stopBGMLoop() {
+      if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+  </script>
+
+  <!-- ==================== EDUCATIONAL DATABASE CONTENT ==================== -->
+  <script>
+    const levelsData = [
+      {
+        id: 1,
+        titleEn: "Human Nature and the Purpose of Life",
+        titleMy: "Sifat Semula Jadi Manusia dan Matlamat Hidup",
+        theme: "from-blue-400 to-indigo-600 border-blue-400",
+        guideName: "Mr. Nanda",
+        guideAvatar: "👴",
+        introEn: "Sitting by the quiet school pond, Mr. Nanda helps young Ananda study spiritual equality, the illusion of self, and karma's ripple effects.",
+        introMy: "Sambil duduk di tepi kolam sekolah yang tenang, Cikgu Nanda membimbing Ananda mempelajari persamaan spiritual, ilusi diri, dan kesan karma.",
+        questions: [
+          {
+            qEn: "According to Buddhist teachings, what spiritual equality potential does every human share?",
+            qMy: "Menurut ajaran Buddha, apakah potensi persamaan spiritual yang dikongsi oleh setiap manusia?",
+            options: [
+              "The potential to live physically forever / Potensi untuk hidup fizikal selamanya",
+              "The potential to awaken and reach enlightenment / Potensi untuk sedar dan mencapai kesedaran agung",
+              "The potential to control absolute physical magic / Potensi untuk menguasai sihir fizikal mutlak",
+              "The potential to change physical birth status / Potensi untuk menukar status kelahiran fizikal"
+            ],
+            correctIndex: 1,
+            infoEn: "Everyone has the potential to awaken and reach enlightenment, demonstrating profound spiritual equality regardless of starting point.",
+            infoMy: "Setiap orang mempunyai potensi untuk sedar dan mencapai kesedaran agung, membuktikan kesamarataan spiritual tanpa mengira tahap permulaan."
+          },
+          {
+            qEn: "From the perspective of the great Buddhist thinker Nagarjuna, why is humility crucial for kings and commoners alike?",
+            qMy: "Dari perspektif pemikir Buddha terkemuka Nagarjuna, mengapakah sifat rendah diri sangat penting bagi raja mahupun rakyat biasa?",
+            options: [
+              "Humility makes rulers much wealthier / Sifat rendah diri menjadikan pemerintah lebih kaya",
+              "Humility stops all physical illnesses / Sifat rendah diri menghentikan semua penyakit fizikal",
+              "Humility physically changes gravity's direction / Sifat rendah diri menukar arah graviti secara fizikal",
+              "Humility helps us grow, whereas pride blinds us / Sifat rendah diri membantu kita berkembang, manakala kesombongan membutakan kita"
+            ],
+            correctIndex: 3,
+            infoEn: "Nagarjuna reminded a king not to consider himself equal out of pride; humility allows genuine ethical and personal evolution.",
+            infoMy: "Nagarjuna memperingatkan raja agar tidak menganggap dirinya setara kerana kesombongan; sifat rendah diri membolehkan perkembangan etika yang tulen."
+          },
+          {
+            qEn: "In the famous Buddhist parable of the blind men and the elephant, what does blindness symbolize?",
+            qMy: "Dalam perumpamaan Buddha yang terkenal tentang orang buta dan gajah, apakah yang disimbolkan oleh kebutaan?",
+            options: [
+              "Ignorance and failure to see the complete truth / Kejahilan dan kegagalan melihat kebenaran yang lengkap",
+              "Physical health problems / Masalah kesihatan fizikal",
+              "Extreme financial poverty / Kemiskinan kewangan yang melampau",
+              "The natural end of life / Pengakhiran semula jadi bagi kehidupan"
+            ],
+            correctIndex: 0,
+            infoEn: "In the parable, blindness represents ignorance. The blind men mistook partial understanding for the absolute big picture.",
+            infoMy: "Dalam perumpamaan ini, kebutaan mewakili kejahilan. Orang buta menyalahertikan pemahaman sebahagian sebagai gambaran keseluruhan."
+          },
+          {
+            qEn: "From a Buddhist perspective, what internal conceptual view is identified as the root of pride, greed, and suffering?",
+            qMy: "Dari perspektif ajaran Buddha, konsep pandangan dalaman manakah yang dikenal pasti sebagai punca kesombongan, ketamakan, dan penderitaan?",
+            options: [
+              "Belief in physical science / Kepercayaan kepada sains fizikal",
+              "Belief in a permanent, unchanging 'self' / Kepercayaan terhadap 'diri' yang kekal dan tidak berubah",
+              "Focusing on logical mathematical learning / Memberi tumpuan kepada pembelajaran matematik logik",
+              "Being grateful for help / Bersyukur atas bantuan yang diterima"
+            ],
+            correctIndex: 1,
+            infoEn: "The illusion of a permanent 'self' triggers selfishness, attachment, and conflict. Letting go of this view is key to peace.",
+            infoMy: "Ilusi tentang 'diri' yang kekal mencetuskan sifat mementingkan diri, kelekatan, dan konflik. Melepaskan pandangan ini ialah kunci kedamaian."
+          },
+          {
+            qEn: "According to Buddhist teachings, human existence is comprised of five changing parts (aggregates) akin to chariot parts. What are they?",
+            qMy: "Menurut ajaran Buddha, kewujudan manusia terdiri daripada lima bahagian berubah-ubah (agregat) seumpama bahagian kereta kuda. Apakah ia?",
+            options: [
+              "Water, physical soil, gold, silver, and wood / Air, tanah fizikal, emas, perak, dan kayu",
+              "Bones, blood, physical muscles, hair, and teeth / Tulang, darah, otot fizikal, rambut, dan gigi",
+              "Body, feelings, perceptions, thoughts, and awareness / Jasad, perasaan, persepsi, fikiran, dan kesedaran",
+              "Reading, playing, eating, sleeping, and learning / Membaca, bermain, makan, tidur, dan belajar"
+            ],
+            correctIndex: 2,
+            infoEn: "Buddhism explains that we are a collection of these dynamic, interdependent processes rather than a fixed soul.",
+            infoMy: "Ajaran Buddha menjelaskan bahawa kita adalah himpunan proses dinamik yang saling bergantung, bukannya jiwa yang kekal."
+          },
+          {
+            qEn: "From a Buddhist perspective, what is the meaning of Karma?",
+            qMy: "Dari perspektif ajaran Buddha, apakah maksud Karma?",
+            options: [
+              "A magical temple incense stick / Sejenis colok kuil yang ajaib",
+              "A physical state of complete starvation / Keadaan fizikal kelaparan yang melampau",
+              "A fixed cosmic punishment that cannot be altered / Hukuman kosmik tetap yang tidak boleh diubah",
+              "Our deliberate choices and actions have consequences that shape life / Pilihan dan tindakan sengaja kita mempunyai akibat yang membentuk kehidupan"
+            ],
+            correctIndex: 3,
+            infoEn: "Karma emphasizes that past actions shape our current conditions, and present actions seed our future directions.",
+            infoMy: "Karma menegaskan bahawa tindakan lalu membentuk keadaan sekarang, dan tindakan sekarang menentukan hala tuju masa depan kita."
+          },
+          {
+            qEn: "According to the instruction of Mr. Nanda, what botanical metaphor represents karma?",
+            qMy: "Menurut pengajaran Cikgu Nanda, metafora botani manakah yang mewakili karma?",
+            options: [
+              "Planting seeds in soil / Menanam benih di dalam tanah",
+              "Climbing huge tree trunks / Memanjat batang pokok yang besar",
+              "Cutting down ancient forests / Menebang hutan purba",
+              "Painting physical flowers / Melukis bunga fizikal"
+            ],
+            correctIndex: 0,
+            infoEn: "Karma is like planting seeds: sweet seeds yield delicious fruit, while poisonous seeds yield toxic thorns.",
+            infoMy: "Karma umpama menanam benih: benih yang baik menghasilkan buah yang lazat, manakala benih beracun menghasilkan duri toksik."
+          },
+          {
+            qEn: "From a Buddhist perspective, the mind moves through different psychological states known as:",
+            qMy: "Dari perspektif ajaran Buddha, minda manusia bergerak melalui pelbagai keadaan psikologi yang dikenali sebagai:",
+            options: [
+              "The Five Continents / Lima Benua",
+              "The Ten Worlds / Sepuluh Alam Minda",
+              "The Two Ocean Tides / Dua Pasang Surut Lautan",
+              "The Seven Solar Systems / Tujuh Sistem Suria"
+            ],
+            correctIndex: 1,
+            infoEn: "Our mind transitions through the Ten Worlds, ranging from anger and hellish states to wisdom and absolute enlightenment.",
+            infoMy: "Minda kita beralih menerusi Sepuluh Alam Minda, bermula daripada kemarahan dan seksaan sehinggalah kebijaksanaan dan kesedaran mutlak."
+          },
+          {
+            qEn: "From a Buddhist perspective, what is the peak mental state of freedom inside the Ten Worlds?",
+            qMy: "Dari perspektif ajaran Buddha, apakah keadaan minda yang paling tinggi kebebasannya dalam Sepuluh Alam Minda?",
+            options: [
+              "Anger and pride / Kemarahan dan kesombongan",
+              "Hunger and physical desire / Kelaparan dan keinginan fizikal",
+              "Buddhahood / Tahap Kebuddhaan (Buddhahood)",
+              "Quiet study alone / Pembelajaran sunyi secara bersendirian"
+            ],
+            correctIndex: 2,
+            infoEn: "Buddhahood is the ultimate state of perfect wisdom, boundless compassion, and complete awakening.",
+            infoMy: "Tahap Kebuddhaan ialah puncak keadaan kebijaksanaan sempurna, kasih sayang tanpa sempadan, dan kesedaran lengkap."
+          },
+          {
+            qEn: "According to Mr. Nanda, knowing yourself in Buddhist training means understanding that you are:",
+            qMy: "Menurut Cikgu Nanda, mengenali diri dalam latihan ajaran Buddha bermaksud memahami bahawa anda ialah:",
+            options: [
+              "An elite physical being superior to everyone / Makhluk fizikal elit yang lebih mulia daripada orang lain",
+              "A static, unchangeable crystal soul / Jiwa kristal statik yang tidak boleh berubah",
+              "A mechanical robot operating on clocks / Robot mekanikal yang beroperasi mengikut masa",
+              "A constantly changing process connected to all life / Satu proses yang sentiasa berubah dan terhubung dengan semua hidupan"
+            ],
+            correctIndex: 3,
+            infoEn: "True self-knowledge means seeing the dynamic impermanence and interconnectedness of all existence.",
+            infoMy: "Mengenali diri yang sebenar bermaksud menyedari ketidak-kekalan dinamik dan saling hubungan dalam seluruh kewujudan."
+          }
+        ]
+      },
+      {
+        id: 2,
+        titleEn: "The Social Virtue in Buddhism",
+        titleMy: "Kebajikan Sosial dalam Ajaran Buddha",
+        theme: "from-green-400 to-emerald-600 border-green-400",
+        guideName: "Venerable Ananda",
+        guideAvatar: "🧘‍♂️",
+        introEn: "Under the shade of the temple, Venerable Ananda teaches young Kavi about Bodhisattvas, the Five Precepts, and the ultimate social virtue: wishing joy for everyone (Metta).",
+        introMy: "Di bawah naungan kuil, Yang Mulia Ananda membimbing Kavi memahami maksud Bodhisattva, Lima Rukun Akhlak, dan kebajikan sosial: mendoakan kebahagiaan semua (Metta).",
+        questions: [
+          {
+            qEn: "From a Buddhist perspective, can we easily isolate personal virtues from social virtues?",
+            qMy: "Dari perspektif ajaran Buddha, bolehkah kita mengasingkan kebajikan peribadi daripada kebajikan sosial dengan mudah?",
+            options: [
+              "Yes, personal meditation has zero effect on the community / Ya, meditasi peribadi tidak memberi sebarang kesan kepada masyarakat",
+              "No, because a virtuous life naturally benefits both oneself and others / Tidak, kerana kehidupan berakhlak mulia secara semula jadi memberi manfaat kepada diri dan orang lain",
+              "Yes, because other people are considered illusions / Ya, kerana orang lain dianggap sebagai ilusi semata-mata",
+              "No, because they are exactly the same chemical compound / Tidak, kerana kedua-duanya adalah sebatian kimia yang sama"
+            ],
+            correctIndex: 1,
+            infoEn: "Buddhism views individual ethics and social welfare as deeply interdependent; helping oneself helps others, and vice versa.",
+            infoMy: "Ajaran Buddha melihat etika individu dan kebajikan sosial sebagai saling bergantung; membantu diri membantu orang lain, dan sebaliknya."
+          },
+          {
+            qEn: "According to Buddhist traditions, what defines a Bodhisattva?",
+            qMy: "Menurut tradisi ajaran Buddha, apakah yang mentakrifkan seorang Bodhisattva?",
+            options: [
+              "A special class of temple security officer / Pengawal keselamatan khas di dalam kuil",
+              "An ancient book written on stone tables / Kitab purba yang tertulis pada kepingan batu",
+              "A compassionate being dedicated to helping all life become free from suffering / Makhluk penyayang yang berdedikasi membantu seluruh hidupan bebas daripada penderitaan",
+              "A physical crown worn by rulers / Mahkota fizikal yang dipakai oleh pemerintah"
+            ],
+            correctIndex: 2,
+            infoEn: "A Bodhisattva vows to gain ultimate wisdom to rescue all living beings from the cycle of distress.",
+            infoMy: "Seorang Bodhisattva berikrar mencapai kebijaksanaan agung demi menyelamatkan semua makhluk daripada putaran kesengsaraan."
+          },
+          {
+            qEn: "Which of the following describes qualities a Bodhisattva strives to cultivate?",
+            qMy: "Yang manakah menerangkan kualiti yang disasarkan oleh seorang Bodhisattva untuk dipupuk?",
+            options: [
+              "Generosity, morality, patience, and heroic effort / Kemurahan hati, moral, kesabaran, dan usaha murni",
+              "Greed, physical combat power, and clever lies / Ketamakan, kuasa tempur fizikal, dan penipuan licik",
+              "Accumulating gold and quiet isolation from everyone / Mengumpul emas dan mengasingkan diri sepenuhnya daripada semua",
+              "Extreme fear and prideful status / Ketakutan melampau dan status yang sombong"
+            ],
+            correctIndex: 0,
+            infoEn: "Bodhisattvas practice six parameters including generosity, patient tolerance, moral discipline, and vigorous energy.",
+            infoMy: "Seorang Bodhisattva mengamalkan disiplin murni termasuk kemurahan hati, kesabaran, akhlak, dan semangat juang yang tinggi."
+          },
+          {
+            qEn: "From a Buddhist perspective, ethical boundaries avoid causing harm through three modes. What are they?",
+            qMy: "Dari perspektif ajaran Buddha, sempadan etika mengelakkan bahaya melalui tiga mod tindakan. Apakah ia?",
+            options: [
+              "Clothing, physical house, and money / Pakaian, rumah fizikal, dan wang simpanan",
+              "Breakfast, lunch, and dinner plans / Rancangan sarapan pagi, makan tengah hari, dan makan malam",
+              "Body, speech, and mind / Jasad, kata-kata (pertuturan), dan fikiran (minda)",
+              "Singing, instrumental music, and temple building / Nyanyian, muzik instrumental, dan pembinaan kuil"
+            ],
+            correctIndex: 2,
+            infoEn: "Morality is comprehensive: it requires guarding our actions, speaking truthfully, and purifying mental thoughts.",
+            infoMy: "Akhlak yang lengkap memerlukan kawalan penuh: mengawal tindakan jasad, berkata benar, dan menyucikan fikiran."
+          },
+          {
+            qEn: "What is the primary moral foundation for lay Buddhists to avoid harming others?",
+            qMy: "Apakah asas moral utama bagi penganut Buddha biasa untuk mengelakkan bahaya kepada orang lain?",
+            options: [
+              "Earning highest business profits / Mendapat keuntungan perniagaan yang tertinggi",
+              "The Five Precepts (Pancasila) / Lima Rukun Akhlak (Pancasila)",
+              "Learning absolute physical science facts / Mempelajari fakta sains fizikal yang mutlak",
+              "Living on physical mountains alone / Hidup bersendirian di gunung fizikal sahaja"
+            ],
+            correctIndex: 1,
+            infoEn: "The Five Precepts provide the daily safety rules: no killing, stealing, lying, misconduct, or intoxication.",
+            infoMy: "Lima Rukun Akhlak menyediakan peraturan keselamatan harian: dilarang membunuh, mencuri, berbohong, salah laku, atau khayal."
+          },
+          {
+            qEn: "According to the advice of the thinker Nagarjuna, how should we live inside a social community?",
+            qMy: "Menurut nasihat pemikir Nagarjuna, bagaimanakah kita patut hidup di dalam sebuah komuniti sosial?",
+            options: [
+              "We should ignore other people completely / Kita patut mengabaikan orang lain sepenuhnya",
+              "We must accumulate more gold than neighbors / Kita mesti mengumpul lebih banyak emas daripada jiran",
+              "We should change our home names frequently / Kita patut menukar nama rumah dengan kerap",
+              "We must live *for* others, not just *with* them / Kita mesti hidup *untuk* orang lain, bukan sekadar *bersama* mereka"
+            ],
+            correctIndex: 3,
+            infoEn: "Nagarjuna clarified that active social service and benefit to others is the highest standard of moral virtue.",
+            infoMy: "Nagarjuna menjelaskan bahawa bantuan sosial secara aktif dan memberi manfaat kepada orang lain ialah kayu pengukur moral tertinggi."
+          },
+          {
+            qEn: "According to a famous Dhammapada verse, what are the three steps of the Buddhas' teaching?",
+            qMy: "Menurut ayat Dhammapada yang terkenal, apakah tiga langkah utama ajaran para Buddha?",
+            options: [
+              "Do no evil, do good, and purify your intentions / Jangan buat jahat, lakukan kebaikan, dan sucikan niat anda",
+              "Work long hours, collect toys, and sleep early / Bekerja lama, mengumpul mainan, dan tidur awal",
+              "Travel to outer space, read stories, and swim / Mengembara ke angkasa lepas, membaca cerita, dan berenang",
+              "Sing melodies, paint leaves, and meditate silently / Menyanyikan melodi, melukis daun, dan bermeditasi sunyi"
+            ],
+            correctIndex: 0,
+            infoEn: "'Do no evil (negative control), do good (positive actions), and purify your own mind' represents the complete core.",
+            infoMy: "'Jangan buat jahat (kawalan negatif), lakukan kebaikan (tindapan positif), dan sucikan minda sendiri' mewakili teras lengkap."
+          },
+          {
+            qEn: "What is the crucial social virtue of experiencing pure joy when seeing others happy?",
+            qMy: "Apakah kebajikan sosial yang penting dalam merasai kegembiraan tulen apabila melihat orang lain bahagia?",
+            options: [
+              "Physical jealousy / Sifat cemburu fizikal",
+              "Sympathetic Joy (Mudita) / Kegembiraan bersama (Mudita)",
+              "Skeptical doubt / Sikap ragu-ragu dan curiga",
+              "Accumulating physical strength / Mengumpul kekuatan fizikal"
+            ],
+            correctIndex: 1,
+            infoEn: "Sympathetic joy (Mudita) conquers jealousy and resentment, fostering harmony and the wish to serve others.",
+            infoMy: "Mudita (turut gembira) menghapuskan sifat cemburu, memupuk keharmonisan dan keinginan membantu komuniti."
+          },
+          {
+            qEn: "According to Buddhist descriptions, what is 'Metta'?",
+            qMy: "Menurut huraian ajaran Buddha, apakah itu 'Metta'?",
+            options: [
+              "Quiet temple construction tasks / Tugas pembinaan kuil yang senyap",
+              "A type of physical copper bell / Sejenis loceng tembaga fizikal",
+              "Loving-kindness and wishing well-being for all / Kasih sayang tanpa syarat dan mendoakan kebaikan bagi semua",
+              "The physical science of stars / Sains fizikal berkaitan bintang"
+            ],
+            correctIndex: 2,
+            infoEn: "Metta is pure loving-kindness, comparable to a mother protecting her only child with her life.",
+            infoMy: "Metta ialah kasih sayang sejati, umpama kasih seorang ibu yang melindungi anak tunggalnya dengan nyawa sendiri."
+          },
+          {
+            qEn: "From a Buddhist perspective, why is expanding compassion and kindness difficult?",
+            qMy: "Dari perspektif ajaran Buddha, mengapakah meluaskan sifat belas kasihan dan baik hati itu sukar?",
+            options: [
+              "Because it physically costs large sums of money / Kerana ia memerlukan perbelanjaan wang yang sangat besar",
+              "Because books about kindness are completely missing / Kerana buku-buku tentang kebaikan telah hilang sepenuhnya",
+              "Because physical strength and running are required / Kerana kekuatan fizikal dan larian pantas diperlukan",
+              "Because of inner blocks like ignorance, desire, and self-interest / Kerana halangan dalaman seperti kejahilan, nafsu, dan kepentingan diri"
+            ],
+            correctIndex: 3,
+            infoEn: "Inner selfish biases interfere. To succeed, one must consciously remember the big picture of interconnectedness.",
+            infoMy: "Kecenderungan mementingkan diri menghalang kita. Untuk berjaya, seseorang mesti menyedari saling hubungan seluruh makhluk."
+          }
+        ]
+      },
+      {
+        id: 3,
+        titleEn: "Personal Virtue in Buddhism",
+        titleMy: "Kebajikan Peribadi dalam Ajaran Buddha",
+        theme: "from-purple-400 to-indigo-700 border-purple-400",
+        guideName: "Bhante Surya",
+        guideAvatar: "🧹",
+        introEn: "Sweeping the temple yard, Bhante Surya demonstrates to Ananda that personal virtue is like tending a garden; we must weed out negative feelings first.",
+        introMy: "Sambil menyapu halaman kuil, Bhante Surya menunjukkan kepada Ananda bahawa kebajikan peribadi adalah seperti menjaga taman; kita perlu mencabut emosi negatif terlebih dahulu.",
+        questions: [
+          {
+            qEn: "According to Bhante Surya, personal virtue is compared to what daily task?",
+            qMy: "Menurut Bhante Surya, kebajikan peribadi diumpamakan seperti tugasan harian yang mana?",
+            options: [
+              "Sailing across dangerous ocean waters / Belayar merentasi air lautan yang berbahaya",
+              "Tending a garden soil to allow flowers to bloom / Menjaga tanah taman bagi membolehkan bunga mekar",
+              "Climbing up steep rocky mountain tracks / Mendaki laluan gunung berbatu yang curam",
+              "Polishing copper coins / Mengilat syiling tembaga"
+            ],
+            correctIndex: 1,
+            infoEn: "Tending personal virtue clears out weeds (disturbing feelings) so the flowers of compassion can grow beautifully.",
+            infoMy: "Menjaga kebajikan peribadi membersihkan rumpai (emosi terganggu) agar bunga belas kasihan dapat membesar subur."
+          },
+          {
+            qEn: "From a Buddhist perspective, what is personal virtue the foundation for?",
+            qMy: "Dari perspektif ajaran Buddha, kebajikan peribadi merupakan asas kukuh kepada perkara apa?",
+            options: [
+              "Physical status and royal titles / Status fizikal dan gelaran diraja",
+              "Physical speed in running / Kelajuan fizikal semasa berlari",
+              "Social virtue and benefiting others / Kebajikan sosial dan memberi manfaat kepada orang lain",
+              "Accumulating coins and property / Mengumpul syiling dan harta tanah"
+            ],
+            correctIndex: 2,
+            infoEn: "One must first cultivate inner balance and self-mastery to sustain authentic service and social virtues.",
+            infoMy: "Seseorang perlu memupuk keseimbangan dalaman dan kawalan diri terlebih dahulu sebelum dapat membantu masyarakat secara konsisten."
+          },
+          {
+            qEn: "Which of the following inner qualities brings mental balance and clarity to the practitioner?",
+            qMy: "Yang manakah antara kualiti dalaman berikut membawa keseimbangan minda dan kejelasan kepada pengamal?",
+            options: [
+              "Humility, equanimity, and courage / Sikap rendah diri, ketenangan jiwa (equanimity), dan keberanian",
+              "Arrogance, deep suspicion, and physical fear / Keangkuhan, rasa curiga yang mendalam, dan ketakutan fizikal",
+              "Physical wealth and luxury accessories / Kekayaan fizikal dan barangan mewah",
+              "Absolute isolation and silence / Pengasingan diri mutlak dan kesunyian"
+            ],
+            correctIndex: 0,
+            infoEn: "Humility prevents pride, equanimity ensures stability in change, and courage drives our actions.",
+            infoMy: "Sifat rendah diri mencegah ego, ketenangan jiwa memastikan kestabilan emosi, dan keberanian mendorong tindakan kita."
+          },
+          {
+            qEn: "In Buddhist ethical frameworks, what are the three main sets of guidelines?",
+            qMy: "Dalam sistem etika ajaran Buddha, apakah tiga set garis panduan utama?",
+            options: [
+              "Sky, Ocean, and Land laws / Peraturan Langit, Lautan, dan Darat",
+              "Five Precepts, Eight Precepts, and Ten Good Actions / Lima Rukun Akhlak, Lapan Rukun Akhlak, dan Sepuluh Tindakan Baik",
+              "School rules, Traffic codes, and Home routines / Peraturan Sekolah, Kod Jalan Raya, dan Rutin Rumah",
+              "Reading lists, Writing steps, and Listening tasks / Senarai Membaca, Langkah Menulis, dan Tugasan Mendengar"
+            ],
+            correctIndex: 1,
+            infoEn: "These sets offer structured steps for laypeople, from basic daily restraint to deeper spiritual observance.",
+            infoMy: "Set rukun akhlak ini menawarkan langkah tersusun untuk masyarakat awam, daripada kawalan asas harian kepada pematuhan spiritual."
+          },
+          {
+            qEn: "Which system is regarded as 'the simplest compendium of Buddhist morality' and 'treasure of virtue'?",
+            qMy: "Sistem manakah yang dianggap sebagai 'ringkasan termudah bagi moral Buddha' dan 'harta kebajikan'?",
+            options: [
+              "The story of blind men / Kisah orang buta dan gajah",
+              "The Ten Worlds / Sepuluh Alam Minda",
+              "The Five Precepts (Pancasila) / Lima Rukun Akhlak (Pancasila)",
+              "The quiet school banyan tree / Pokok banyan sekolah yang sunyi"
+            ],
+            correctIndex: 2,
+            infoEn: "The Five Precepts serve as the core moral coordinates for peaceful daily living.",
+            infoMy: "Lima Rukun Akhlak berfungsi sebagai koordinat moral utama bagi kehidupan harian yang harmoni."
+          },
+          {
+            qEn: "From a Buddhist perspective, when do laypeople traditionally follow the stricter Eight Precepts (Atthangasila)?",
+            qMy: "Dari perspektif ajaran Buddha, bilakah masyarakat awam secara tradisinya mengamalkan Lapan Rukun Akhlak (Atthangasila) yang lebih ketat?",
+            options: [
+              "Every single hour of the entire year / Setiap jam sepanjang tahun",
+              "Only during physical summer holiday seasons / Hanya semasa musim cuti musim panas fizikal",
+              "Only on personal birthdays / Hanya pada hari lahir peribadi",
+              "On special observance days / Pada hari-hari pematuhan khas (observance days)"
+            ],
+            correctIndex: 3,
+            infoEn: "Stricter precepts are voluntarily kept on specific days (Uposatha) to deepen mental purification and peace.",
+            infoMy: "Rukun yang lebih ketat diamalkan secara sukarela pada hari tertentu (Uposatha) bagi meningkatkan penyucian minda."
+          },
+          {
+            qEn: "Which of the following is categorized as an 'Unwholesome Mental Action' that should be avoided?",
+            qMy: "Yang manakah dikategorikan sebagai 'Tindakan Mental Tidak Sihat' yang perlu dielakkan?",
+            options: [
+              "Covetousness and ill-will / Sifat tamak (rakus) dan berniat jahat",
+              "Generosity and sharing knowledge / Kemurahan hati dan berkongsi ilmu",
+              "Goodwill and right views / Niat baik dan pandangan yang betul",
+              "Reading and writing quiet thoughts / Membaca dan menulis fikiran yang tenang"
+            ],
+            correctIndex: 0,
+            infoEn: "Greed and toxic ill-will cloud mental intent, causing negative karma and suffering.",
+            infoMy: "Ketamakan dan niat jahat menjejaskan fikiran kita, mengakibatkan karma negatif dan kesengsaraan."
+          },
+          {
+            qEn: "Which of the following is categorized as a 'Wholesome Verbal Action' that should be actively cultivated?",
+            qMy: "Yang manakah dikategorikan sebagai 'Tindakan Lisan Sihat' yang perlu dipupuk secara aktif?",
+            options: [
+              "Slander and gossip / Memfitnah dan bercakap kosong",
+              "Truthful communication and gentle words / Komunikasi yang benar dan kata-kata yang lembut",
+              "Harsh speech and rudeness / Pertuturan kasar dan biadab",
+              "Keeping complete silence at all times / Berdiam diri sepenuhnya pada setiap masa"
+            ],
+            correctIndex: 1,
+            infoEn: "Right speech supports social peace and aligns verbal output with harmlessness and benefit.",
+            infoMy: "Pertuturan yang betul memupuk kedamaian sosial dan memastikan kata-kata kita membawa manfaat."
+          },
+          {
+            qEn: "According to Bhante Surya, what are the Cardinal Virtues (e.g., patience, truthfulness, gratitude) considered to be?",
+            qMy: "Menurut Bhante Surya, Kebajikan Utama (contoh: kesabaran, kebenaran, kesyukuran) dianggap sebagai apa?",
+            options: [
+              "Abstract laws impossible to achieve / Undang-undang abstrak yang mustahil untuk dicapai",
+              "Physical statues constructed in school garden ponds / Patung fizikal yang dibina di dalam kolam taman sekolah",
+              "The natural fruits of sincerely practicing the precepts / Buah semula jadi hasil daripada mengamalkan rukun akhlak secara ikhlas",
+              "Punishments for breaking school rules / Hukuman bagi kesalahan melanggar peraturan sekolah"
+            ],
+            correctIndex: 2,
+            infoEn: "The consistent adherence to basic precepts naturally ripens the mind into beautiful cardinal virtues.",
+            infoMy: "Pematuhan rukun akhlak yang konsisten secara semula jadi mematangkan minda menjadi kebajikan utama yang indah."
+          },
+          {
+            qEn: "From a Buddhist perspective, voluntary actions are fundamentally divided into:",
+            qMy: "Dari perspektif ajaran Buddha, tindakan sukarela manusia dibahagikan secara asas kepada:",
+            options: [
+              "Highly complex and completely trivial / Sangat rumit dan tidak penting sama sekali",
+              "Physical actions and non-physical words / Tindakan fizikal dan pertuturan bukan fizikal",
+              "National and International / Kebangsaan dan Antarabangsa",
+              "Wholesome (Kusala) and Unwholesome (Akusala) / Sihat (Kusala) dan Tidak Sihat (Akusala)"
+            ],
+            correctIndex: 3,
+            infoEn: "Wholesome acts lead to mental clarity and peace, while unwholesome acts lead to distress and suffering.",
+            infoMy: "Perbuatan sihat membawa kepada ketenangan minda, manakala perbuatan tidak sihat membawa kepada penderitaan."
+          }
+        ]
+      },
+      {
+        id: 4,
+        titleEn: "Good and Bad Character in Buddhism",
+        titleMy: "Karakter Baik dan Buruk dalam Ajaran Buddha",
+        theme: "from-amber-400 to-orange-600 border-amber-400",
+        guideName: "Mr. Suriya",
+        guideAvatar: "🏫",
+        introEn: "Gathered under a big tree, Mr. Suriya guides his students in identifying worthy and unworthy conduct, defining character consistency, and understanding selfless kindness.",
+        introMy: "Sambil berkumpul di bawah pohon rendang, Cikgu Suriya membimbing pelajarnya mengenali tindakan layak dan tidak layak, ketetapan tingkah laku, serta kebaikan murni.",
+        questions: [
+          {
+            qEn: "According to the Buddha's teachings introduced by Mr. Suriya, how many kinds of people are classified regarding character?",
+            qMy: "Menurut ajaran Buddha yang diperkenalkan oleh Cikgu Suriya, berapakah jenis manusia yang dikelaskan berdasarkan karakter?",
+            options: [
+              "Two kinds: Rich and Poor / Dua jenis: Kaya dan Miskin",
+              "Four kinds: Unworthy, Still More Unworthy, Worthy, Still More Worthy / Empat jenis: Tidak Layak, Lebih Tidak Layak, Layak, Lebih Layak",
+              "Three kinds: Fast, Medium, and Slow / Tiga jenis: Cepat, Sederhana, dan Lambat",
+              "Five kinds: King, Monk, Layman, Warrior, and Scholar / Lima jenis: Raja, Sami, Orang Awam, Pahlawan, dan Sarjana"
+            ],
+            correctIndex: 1,
+            infoEn: "The classification focuses on personal conduct and whether one encourages others to do good or bad.",
+            infoMy: "Pengelasan ini berfokus pada tingkah laku sendiri dan sama ada seseorang menggalakkan orang lain melakukan kebaikan atau keburukan."
+          },
+          {
+            qEn: "From a Buddhist perspective, what defines the 'Still More Unworthy Man'?",
+            qMy: "Dari perspektif ajaran Buddha, apakah yang mendefinisikan 'Orang yang Lebih Tidak Layak'?",
+            options: [
+              "Commits bad deeds but keeps completely quiet / Melakukan perbuatan buruk dan berdiam diri sepenuhnya",
+              "Only thinks bad thoughts without doing physical acts / Hanya berfikiran buruk tanpa melakukan tindakan fizikal",
+              "Commits bad deeds and actively encourages others to do bad / Melakukan perbuatan buruk dan aktif menggalakkan orang lain melakukan keburukan",
+              "Avoids all bad deeds but is physically very lazy / Mengelakkan perbuatan buruk tetapi sangat malas secara fizikal"
+            ],
+            correctIndex: 2,
+            infoEn: "Encouraging others to commit harmful deeds multiplies negative karma and social distress.",
+            infoMy: "Menggalakkan orang lain melakukan kemudaratan menggandakan karma negatif dan kerosakan sosial."
+          },
+          {
+            qEn: "From a Buddhist perspective, what defines the 'Still More Worthy Man'?",
+            qMy: "Dari perspektif ajaran Buddha, apakah yang mendefinisikan 'Orang yang Lebih Layak'?",
+            options: [
+              "Abstains from bad deeds and actively inspires others to do good / Menjauhkan diri daripada perbuatan buruk dan aktif memberi inspirasi kepada orang lain untuk melakukan kebaikan",
+              "Only does good actions when others are watching / Hanya melakukan perbuatan baik apabila diperhatikan orang lain",
+              "Avoids bad actions but refuses to help others / Mengelakkan tindakan buruk tetapi enggan membantu orang lain",
+              "Travels to other planets inside space / Mengembara ke planet lain di angkasa"
+            ],
+            correctIndex: 0,
+            infoEn: "This is the highest character type, acting with personal purity while actively uplifting the surrounding community.",
+            infoMy: "Ini ialah jenis karakter tertinggi, menjaga kebersihan etika diri sambil aktif membimbing masyarakat ke arah kebaikan."
+          },
+          {
+            qEn: "According to Mr. Suriya's teaching, what two key metrics define a person's character?",
+            qMy: "Menurut ajaran Cikgu Suriya, apakah dua perkara utama yang mendefinisikan karakter seseorang?",
+            options: [
+              "High physical running speed and strength / Kelajuan berlari dan kekuatan fizikal yang tinggi",
+              "Consistent behavior patterns and benefiting others / Corak tingkah laku yang konsisten dan tindakan memberi manfaat kepada orang lain",
+              "Family financial background and status / Latar belakang kewangan keluarga dan status sosial",
+              "Knowing many trivia facts and languages / Mengetahui banyak fakta remeh dan pelbagai bahasa"
+            ],
+            correctIndex: 1,
+            infoEn: "Character is defined as a sustained pattern of conduct, and its value depends on whether one benefits the collective.",
+            infoMy: "Karakter ditakrifkan sebagai corak tingkah laku yang berterusan, dan nilainya bergantung pada manfaat yang diberikan kepada komuniti."
+          },
+          {
+            qEn: "What botanical metaphor does Mr. Suriya use to describe the role of the Five Precepts in our character growth?",
+            qMy: "Apakah metafora botani yang digunakan oleh Cikgu Suriya untuk menggambarkan peranan Lima Rukun Akhlak dalam perkembangan karakter kita?",
+            options: [
+              "Like heavy wind blowing away yellow autumn leaves / Seperti angin kencang yang meniup daun luruh musim luruh",
+              "Like forest fires clearing wood structures / Seperti kebakaran hutan yang memusnahkan struktur kayu",
+              "Like good soil that helps character grow strong / Seperti tanah subur yang membantu karakter membesar dengan kuat",
+              "Like a glass of clean physical water to drink / Seperti segelas air minuman fizikal yang bersih"
+            ],
+            correctIndex: 2,
+            infoEn: "The Precepts provide the fertile moral soil, preventing harm and helping positive virtues grow securely.",
+            infoMy: "Rukun akhlak menyediakan tanah moral yang subur, mengelakkan kemudaratan dan membolehkan kebajikan berkembang dengan selamat."
+          },
+          {
+            qEn: "By dropping a pebble into a quiet lakeside, what dynamic universal concept did Mr. Suriya demonstrate?",
+            qMy: "Dengan menjatuhkan batu kerikil ke dalam tasik yang tenang, apakah konsep universal dinamik yang digambarkan oleh Cikgu Suriya?",
+            options: [
+              "The exact depth of deep lakeside water / Kedalaman tepat bagi air tasik yang dalam",
+              "How to clean dirty particles from water / Cara membersihkan zarah kotor daripada air",
+              "The physical density of solid rock stones / Ketumpatan fizikal bagi batu pepejal",
+              "The ripple effect: every action affects others / Kesan riak (ripple effect): setiap tindakan mempengaruhi orang lain"
+            ],
+            correctIndex: 3,
+            infoEn: "Every choice ripples outward. A small act of kindness spreads positivity, while unkindness spreads harm.",
+            infoMy: "Setiap pilihan merebak ke luar. Tindakan kecil yang baik menyebarkan aura positif, manakala keburukan menyebarkan kemudaratan."
+          },
+          {
+            qEn: "In this study session, what distinguishes the 'Worthy' person from the 'Still More Worthy' person?",
+            qMy: "Dalam sesi pembelajaran ini, apakah yang membezakan antara orang yang 'Layak' dengan 'Lebih Layak'?",
+            options: [
+              "The Worthy stops bad actions; the Still More Worthy actively adds good to the world / Orang yang Layak menghentikan tindakan buruk; Orang yang Lebih Layak aktif menambah kebaikan kepada dunia",
+              "The Still More Worthy person possesses gold crowns / Orang yang Lebih Layak memiliki mahkota emas",
+              "The Worthy person lives alone in deep forests / Orang yang Layak tinggal sendirian di dalam hutan belantara",
+              "The Still More Worthy person is physically much taller / Orang yang Lebih Layak mempunyai fizikal yang jauh lebih tinggi"
+            ],
+            correctIndex: 0,
+            infoEn: "While stopping harm is noble, active contribution and guidance represent the peak of moral character.",
+            infoMy: "Walaupun menghentikan keburukan itu mulia, sumbangan aktif dan bimbingan moral mewakili kemuncak watak murni."
+          },
+          {
+            qEn: "From a Buddhist perspective, how is 'gratitude' defined?",
+            qMy: "Dari perspektif ajaran Buddha, bagaimanakah 'kesyukuran' didefinisikan?",
+            options: [
+              "Paying high physical money to strangers / Membayar wang fizikal yang banyak kepada orang asing",
+              "A mutual feeling of showing thanks and returning help to those who helped us / Perasaan saling berterima kasih dan membalas jasa mereka yang membantu kita",
+              "Keeping all secrets hidden from school teachers / Menyembunyikan semua rahsia daripada guru sekolah",
+              "Desiring to possess grand physical property / Keinginan memiliki harta fizikal yang besar"
+            ],
+            correctIndex: 1,
+            infoEn: "Gratitude is a reciprocal virtue, acknowledging benefit received and acting to support that benefactor in return.",
+            infoMy: "Kesyukuran ialah kebajikan timbal balik, menghargai bantuan yang diterima dan bertindak membalas budi penyumbang tersebut."
+          },
+          {
+            qEn: "From a Buddhist perspective, how is 'kindness' defined compared to gratitude?",
+            qMy: "Dari perspektif ajaran Buddha, bagaimanakah 'kebaikan' didefinisikan berbanding kesyukuran?",
+            options: [
+              "Only helping immediate family members / Hanya membantu ahli keluarga terdekat sahaja",
+              "Expect payment for any physical help / Mengharapkan bayaran tinggi untuk sebarang bantuan fizikal",
+              "Actively helping others unconditionally, even if they have done nothing for you / Aktif membantu orang lain tanpa syarat, walaupun mereka tidak pernah berbuat apa-apa untuk anda",
+              "Showing off to look smarter than friends / Menunjuk-nunjuk untuk kelihatan lebih bijak daripada rakan"
+            ],
+            correctIndex: 2,
+            infoEn: "Kindness is an unconditional, deeper virtue extending to all life, regardless of prior relationship or desert.",
+            infoMy: "Kebaikan ialah kebajikan tanpa syarat yang lebih mendalam, merangkumi semua hidupan tanpa mengira hubungan atau kelayakan."
+          },
+          {
+            qEn: "According to Mr. Suriya, what represents the highest goodness in Buddhist character development?",
+            qMy: "Menurut Cikgu Suriya, apakah yang mewakili kebaikan tertinggi dalam perkembangan karakter ajaran Buddha?",
+            options: [
+              "Wearing a beautiful physical golden crown / Memakai mahkota emas fizikal yang indah",
+              "Memorizing all physical school textbooks perfectly / Menghafal seluruh buku teks sekolah fizikal dengan sempurna",
+              "Living in isolated, silent tree houses / Tinggal di dalam rumah pokok yang terasing dan sunyi",
+              "Acting with compassion, gratitude, and kindness without expecting anything in return / Bertindak dengan belas kasihan, kesyukuran, dan kebaikan tanpa mengharapkan sebarang balasan"
+            ],
+            correctIndex: 3,
+            infoEn: "Pure selfless action driven by compassion and deep understanding of needs represents the peak of ethical character.",
+            infoMy: "Tindakan ikhlas murni yang didorong oleh belas kasihan dan kefahaman mendalam tentang keperluan makhluk mewakili kemuncak karakter beretika."
+          }
+        ]
+      }
+    ];
+  </script>
+
+  <!-- ==================== MAIN JS CONTROLLER & ENGINE ==================== -->
+  <script>
+    // System Game State Variables
+    let currentScreen = 'screen-login';
+    let currentPlayerName = '';
+    let currentPlayerAvatar = '🧑‍🚀';
+    let activeLevel = null;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let shuffledOptions = [];
+    
+    // Track attempts for "Cuba Lagi" retry feature
+    let currentQuestionAttempted = false;
+
+    // In-memory fallback dictionary to bypass sandbox localStorage constraints
+    const memoryStorage = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return memoryStorage[key] || null;
+        }
+      },
+      setItem(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {
+          memoryStorage[key] = String(value);
+        }
+      },
+      removeItem(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {
+          delete memoryStorage[key];
+        }
+      }
+    };
+
+    // Safe parser helper
+    function safeJsonParse(str, fallback = {}) {
+      try {
+        const parsed = JSON.parse(str);
+        return parsed !== null ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    // Leaderboard baseline fallbacks if storage is empty
+    const defaultLeaderboard = [
+      { name: "Muhammad Hazim", avatar: "🦁", score: 380 },
+      { name: "Chong Wei", avatar: "🐼", score: 360 },
+      { name: "Divya Pillay", avatar: "🐯", score: 350 },
+      { name: "Aisyah", avatar: "🐰", score: 320 },
+      { name: "Ananda", avatar: "🧘‍♂️", score: 300 },
+      { name: "Kavi", avatar: "🌱", score: 280 },
+      { name: "Suriya", avatar: "🏫", score: 260 },
+      { name: "Sarah Lee", avatar: "🦊", score: 240 },
+      { name: "Lim Wei Jin", avatar: "🦄", score: 210 },
+      { name: "Ravi Kumar", avatar: "🐘", score: 180 },
+      { name: "Nurul", avatar: "🐥", score: 150 },
+      { name: "Wei-Ling", avatar: "🦉", score: 120 }
+    ];
+
+    const avatarEmojis = ["🧑‍🚀", "🦁", "🐼", "🐯", "🐰", "🦊", "🦄", "🐘", "🐥", "🦉", "🐨", "🐸"];
+
+    // On Document Loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      initApp();
+    });
+
+    function initApp() {
+      // 1. Load Profile via Safe Wrapper
+      const savedName = safeStorage.getItem('buddhist_ethics_player_name');
+      const savedAvatar = safeStorage.getItem('buddhist_ethics_player_avatar');
+      
+      if (savedName) {
+        currentPlayerName = savedName;
+        document.getElementById('input-player-name').value = savedName;
+      }
+      if (savedAvatar) {
+        currentPlayerAvatar = savedAvatar;
+      }
+
+      // 2. Build Avatar Selection Grid
+      const avatarGrid = document.getElementById('avatar-grid');
+      avatarGrid.innerHTML = '';
+      avatarEmojis.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-14 h-14 text-3xl flex items-center justify-center rounded-2xl border-4 transition-all active:scale-90 hover:scale-105 bg-indigo-50 ${currentPlayerAvatar === emoji ? 'border-green-500 bg-green-100 scale-110 shadow-lg' : 'border-indigo-100'}`;
+        btn.innerHTML = emoji;
+        btn.onclick = () => {
+          playSynthSFX('click');
+          currentPlayerAvatar = emoji;
+          // Refresh grid styling
+          Array.from(avatarGrid.children).forEach(child => {
+            child.className = child.className.replace('border-green-500 bg-green-100 scale-110 shadow-lg', 'border-indigo-100').replace('border-indigo-100', 'border-indigo-100');
+            if (child.innerHTML === emoji) {
+              child.className = child.className.replace('border-indigo-100', 'border-green-500 bg-green-100 scale-110 shadow-lg');
+            }
+          });
+        };
+        avatarGrid.appendChild(btn);
+      });
+
+      // 3. Setup Navigation Event Listeners
+      document.getElementById('btn-start-game').onclick = handleLogin;
+      document.getElementById('btn-music-toggle').onclick = toggleMusic;
+      document.getElementById('btn-booster').onclick = toggleBooster;
+      document.getElementById('btn-hall-fame').onclick = () => showScreen('screen-hall-fame');
+      document.getElementById('btn-close-hall-fame').onclick = () => {
+        playSynthSFX('click');
+        showScreen(activeLevel ? 'screen-gameplay' : 'screen-level-select');
+      };
+      document.getElementById('btn-logout').onclick = handleLogout;
+      document.getElementById('btn-reset-data').onclick = resetHighscores;
+
+      // Gameplay Exit dialog buttons
+      document.getElementById('btn-gameplay-back').onclick = () => {
+        playSynthSFX('click');
+        document.getElementById('popup-exit-confirm').classList.remove('hidden');
+      };
+      document.getElementById('btn-exit-cancel').onclick = () => {
+        playSynthSFX('click');
+        document.getElementById('popup-exit-confirm').classList.add('hidden');
+      };
+      document.getElementById('btn-exit-confirm').onclick = () => {
+        playSynthSFX('click');
+        document.getElementById('popup-exit-confirm').classList.add('hidden');
+        showScreen('screen-level-select');
+      };
+
+      // Factual next and retry close triggers
+      document.getElementById('btn-fact-next').onclick = proceedToNextQuestion;
+      document.getElementById('btn-retry-close').onclick = () => {
+        playSynthSFX('click');
+        document.getElementById('popup-retry').classList.add('hidden');
+      };
+
+      // Reset success close trigger
+      document.getElementById('btn-reset-success-close').onclick = () => {
+        playSynthSFX('click');
+        document.getElementById('popup-reset-success').classList.add('hidden');
+      };
+
+      // Results screen actions
+      document.getElementById('btn-results-retry').onclick = restartCurrentLevel;
+      document.getElementById('btn-results-back').onclick = () => {
+        playSynthSFX('click');
+        showScreen('screen-level-select');
+      };
+
+      // 4. Initial Screen Setup
+      showScreen('screen-login');
+      buildDashboard();
+      buildLeaderboard();
+    }
+
+    // Nav Switcher Helper
+    function showScreen(screenId) {
+      // Hide all main containers
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('screen-level-select').classList.add('hidden');
+      document.getElementById('screen-gameplay').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-hall-fame').classList.add('hidden');
+
+      // Show requested container
+      document.getElementById(screenId).classList.remove('hidden');
+      currentScreen = screenId;
+    }
+
+    // 1. Handle Profile Login/Register
+    function handleLogin() {
+      initAudioContext();
+      playSynthSFX('click');
+
+      let nameInput = document.getElementById('input-player-name').value.trim();
+      if (!nameInput) {
+        nameInput = "Anonymous Kid";
+      }
+
+      currentPlayerName = nameInput;
+      
+      // Persist to safe storage
+      safeStorage.setItem('buddhist_ethics_player_name', currentPlayerName);
+      safeStorage.setItem('buddhist_ethics_player_avatar', currentPlayerAvatar);
+
+      // Update UI elements displaying profile details
+      document.getElementById('dash-player-name').innerText = currentPlayerName;
+      document.getElementById('dash-player-emoji').innerText = currentPlayerAvatar;
+
+      // Pre-add into local leaderboard list to verify existence
+      registerLeaderboardEntry(currentPlayerName, currentPlayerAvatar, 0);
+
+      // Transition
+      showScreen('screen-level-select');
+      buildDashboard();
+
+      // Trigger Background Music once if permitted
+      if (!isMusicOn) {
+        toggleMusic();
+      }
+    }
+
+    function handleLogout() {
+      playSynthSFX('click');
+      safeStorage.removeItem('buddhist_ethics_player_name');
+      safeStorage.removeItem('buddhist_ethics_player_avatar');
+      currentPlayerName = '';
+      document.getElementById('input-player-name').value = '';
+      showScreen('screen-login');
+    }
+
+    // 2. Build Interactive Level dashboard
+    function buildDashboard() {
+      const container = document.getElementById('levels-container');
+      container.innerHTML = '';
+
+      // Fetch current highscores stored locally safely
+      const storedHighscores = safeJsonParse(safeStorage.getItem('buddhist_ethics_highscores'), {});
+
+      levelsData.forEach(lvl => {
+        const scoreVal = storedHighscores[lvl.id] || 0;
+        
+        // Calculate Star ranking mapping (1-3 stars)
+        let starsStr = '☆☆☆';
+        let starsCount = 0;
+        if (scoreVal >= 90) {
+          starsStr = '⭐⭐⭐';
+          starsCount = 3;
+        } else if (scoreVal >= 70) {
+          starsStr = '⭐⭐';
+          starsCount = 2;
+        } else if (scoreVal >= 40) {
+          starsStr = '⭐';
+          starsCount = 1;
+        }
+
+        const div = document.createElement('div');
+        div.className = "bg-slate-50 border-4 border-indigo-100 rounded-3xl p-5 md:p-6 transition-all transform hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between";
+        
+        div.innerHTML = `
+          <div>
+            <!-- Banner header of book set -->
+            <div class="bg-gradient-to-r ${lvl.theme} text-white p-3 rounded-2xl font-kids-title text-base md:text-lg mb-4 flex justify-between items-center shadow-inner">
+              <span>SET ${lvl.id}: ${lvl.titleEn}</span>
+              <span class="text-xl">${lvl.guideAvatar}</span>
+            </div>
+            
+            <p class="text-[11px] md:text-xs font-bold text-indigo-700 italic mb-3 border-b border-indigo-100 pb-2">${lvl.titleMy}</p>
+            
+            <p class="text-xs text-slate-600 mb-4 font-bold leading-relaxed">${lvl.introEn}</p>
+            <p class="text-[11px] text-slate-500 italic mb-4">${lvl.introMy}</p>
+          </div>
+
+          <!-- Score & Play Action Row -->
+          <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100 flex items-center justify-between mt-auto">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-500">Highest Rank:</p>
+              <p class="text-sm font-bold text-slate-800">${starsStr} (${scoreVal} pts)</p>
+            </div>
+            <button onclick="startLevel(${lvl.id})" class="bg-green-500 hover:bg-green-600 text-white font-kids-title text-base py-2.5 px-6 rounded-xl transition-all shadow-md active:scale-95 flex items-center gap-2">
+              🚀 PLAY / <span class="font-normal italic text-sm">MULA</span>
+            </button>
+          </div>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    // 3. Initiate Quiz Gameplay
+    function startLevel(levelId) {
+      playSynthSFX('click');
+      activeLevel = levelsData.find(lvl => lvl.id === levelId);
+      currentQuestionIndex = 0;
+      score = 0;
+      streak = 0;
+      currentQuestionAttempted = false;
+
+      // Configure Screen Setup
+      document.getElementById('game-badge').innerText = `SET ${activeLevel.id}: ${activeLevel.guideName}`;
+      document.getElementById('guide-avatar-frame').innerText = activeLevel.guideAvatar;
+      document.getElementById('guide-name').innerText = activeLevel.guideName;
+
+      showScreen('screen-gameplay');
+      loadQuestion();
+    }
+
+    // Make startLevel available in the global window namespace so standard onclick works across sandboxed environments
+    window.startLevel = startLevel;
+
+    function loadQuestion() {
+      const qData = activeLevel.questions[currentQuestionIndex];
+      currentQuestionAttempted = false;
+
+      // Dynamic Guide speak depending on status and progression
+      updateGuideCommentary();
+
+      // UI Text setup
+      document.getElementById('question-index').innerText = `Q: ${currentQuestionIndex + 1}/${activeLevel.questions.length}`;
+      document.getElementById('game-score').innerText = score;
+      
+      // Embed Neutral Sensitivity Guardrail contextual elements securely
+      document.getElementById('question-text-en').innerHTML = `<span class="text-indigo-600 font-extrabold text-sm block tracking-widest uppercase mb-1">From a ${activeLevel.titleEn} perspective:</span>${qData.qEn}`;
+      document.getElementById('question-text-my').innerHTML = `<span class="text-indigo-500 font-bold text-xs block tracking-widest uppercase mb-1">Dari perspektif ${lvlMalayShorthand(activeLevel.id)}:</span>${qData.qMy}`;
+
+      // Build Option Buttons with Dynamic Position Shuffling
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      // Construct indexed options array
+      const mappedOptions = qData.options.map((opt, idx) => ({ text: opt, index: idx }));
+      
+      // Shuffle Option positions programmatically so correct answer index is randomized
+      shuffledOptions = shuffleArray(mappedOptions);
+
+      shuffledOptions.forEach((opt, idx) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.className = "w-full text-left bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] border-4 border-indigo-200 hover:border-indigo-400 p-4 rounded-2xl transition-all duration-150 flex items-center justify-between gap-3 shadow-sm group";
+        
+        // Split Dwi-Bahasa option parts for distinct legibility
+        const optionParts = opt.text.split(' / ');
+        const engText = optionParts[0];
+        const malayText = optionParts[1] || "";
+
+        optionBtn.innerHTML = `
+          <div class="flex-grow">
+            <span class="text-base md:text-lg font-extrabold text-slate-800 group-hover:text-indigo-950 block">${engText}</span>
+            ${malayText ? `<span class="text-xs md:text-sm font-bold text-indigo-700 italic block border-t border-indigo-100/30 pt-1 mt-1">${malayText}</span>` : ''}
+          </div>
+          <span class="bg-indigo-200 text-indigo-900 group-hover:bg-indigo-500 group-hover:text-white font-extrabold w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-inner transition-all shrink-0">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+        `;
+
+        optionBtn.onclick = () => handleOptionSelection(opt.index, optionBtn);
+        optionsContainer.appendChild(optionBtn);
+      });
+
+      buildProgressDots();
+    }
+
+    function lvlMalayShorthand(id) {
+      if (id === 1) return "Sifat Manusia & Matlamat Hidup";
+      if (id === 2) return "Kebajikan Sosial";
+      if (id === 3) return "Kebajikan Peribadi";
+      return "Karakter Baik & Buruk";
+    }
+
+    // Shuffler logic
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildProgressDots() {
+      const container = document.getElementById('dots-container');
+      container.innerHTML = '';
+      for (let i = 0; i < activeLevel.questions.length; i++) {
+        const dot = document.createElement('div');
+        dot.className = `w-3 h-3 rounded-full transition-all duration-300 ${i === currentQuestionIndex ? 'bg-indigo-600 scale-125 border-2 border-white ring-2 ring-indigo-500' : 'bg-slate-300'}`;
+        container.appendChild(dot);
+      }
+    }
+
+    function updateGuideCommentary() {
+      const speechesEn = [
+        "Let's look at this carefully, little explorer!",
+        "Every choice can bring us closer to deep wisdom!",
+        "Take your time, analyze the ethical details!",
+        "Your focus is incredible today! Keep it up!",
+        "Fabulous work! You have the mind of a great scholar!"
+      ];
+      const speechesMy = [
+        "Mari kita teliti perkara ini bersama, pengembara cilik!",
+        "Setiap pilihan membawa kita lebih dekat kepada kebijaksanaan!",
+        "Ambil masa anda, analisa setiap butiran etika!",
+        "Fokus anda sungguh luar biasa hari ini! Teruskan!",
+        "Tindakan yang hebat! Anda mempunyai minda sarjana cilik!"
+      ];
+
+      // Random selection
+      const idx = Math.floor(Math.random() * speechesEn.length);
+      document.getElementById('guide-speech').innerText = `"${speechesEn[idx]}"`;
+      document.getElementById('guide-speech-my').innerText = `"${speechesMy[idx]}"`;
+    }
+
+    // MCQ Option Evaluator
+    function handleOptionSelection(selectedIndex, clickedButton) {
+      const qData = activeLevel.questions[currentQuestionIndex];
+      const isCorrect = (selectedIndex === qData.correctIndex);
+
+      if (isCorrect) {
+        // SUCCESS CASE
+        playSynthSFX('correct');
+        streak++;
+        score += 10 + (streak > 2 ? 5 : 0); // Bonus point triggers for high combos!
+        
+        // Show combo indicator
+        if (streak > 2) {
+          document.getElementById('combo-streak').classList.remove('hidden');
+          document.getElementById('combo-count').innerText = streak;
+        }
+
+        // Color Button Feedback
+        clickedButton.className = "w-full text-left bg-green-100 border-4 border-green-500 p-4 rounded-2xl flex items-center justify-between gap-3 shadow-md transform scale-[1.01] transition-all";
+
+        // SUCCESS EXPLOSION particles
+        triggerSuccessCelebration();
+
+        // FACTUAL INFO MODAL POPUP (EXPLAIN BEFORE SUCCESS PROGRESSION)
+        setTimeout(() => {
+          document.getElementById('fact-content-en').innerText = qData.infoEn;
+          document.getElementById('fact-content-my').innerText = qData.infoMy;
+          document.getElementById('popup-fact-info').classList.remove('hidden');
+        }, 500);
+
+      } else {
+        // FAILURE CASE (DO NOT LOSE PROGRESS - CAN CUBA LAGI!)
+        playSynthSFX('wrong');
+        streak = 0;
+        document.getElementById('combo-streak').classList.add('hidden');
+
+        // Color selected option Red to show it was wrong
+        clickedButton.className = "w-full text-left bg-rose-100 border-4 border-rose-500 p-4 rounded-2xl flex items-center justify-between gap-3 shadow-sm scale-95 transition-all opacity-70";
+        clickedButton.disabled = true; // Disable this choice so they cannot click it again
+
+        // Trigger Playful Cuba Lagi modal
+        setTimeout(() => {
+          document.getElementById('popup-retry').classList.remove('hidden');
+        }, 300);
+      }
+    }
+
+    function proceedToNextQuestion() {
+      document.getElementById('popup-fact-info').classList.add('hidden');
+      
+      currentQuestionIndex++;
+      if (currentQuestionIndex < activeLevel.questions.length) {
+        loadQuestion();
+      } else {
+        // Complete current book mission!
+        handleMissionCompletion();
+      }
+    }
+
+    // 4. Handle End of Mission & Star Ranking calculations
+    function handleMissionCompletion() {
+      playSynthSFX('victory');
+      showScreen('screen-results');
+
+      const maxPossibleScore = activeLevel.questions.length * 10;
+      const accuracy = Math.round((score / (maxPossibleScore + 20)) * 100); // normalized calculation
+      const accuracyDisplay = accuracy > 100 ? 100 : accuracy;
+
+      // Star calculation logic
+      let starsEarned = 0;
+      if (score >= 90) {
+        starsEarned = 3;
+      } else if (score >= 70) {
+        starsEarned = 2;
+      } else if (score >= 40) {
+        starsEarned = 1;
+      }
+
+      // Display stars dynamically
+      document.getElementById('star-1').className = starsEarned >= 1 ? "text-yellow-400 transition-all duration-500 scale-125 transform" : "text-slate-200 scale-75 transform";
+      document.getElementById('star-2').className = starsEarned >= 2 ? "text-yellow-400 transition-all duration-500 scale-125 transform delay-200" : "text-slate-200 scale-75 transform";
+      document.getElementById('star-3').className = starsEarned >= 3 ? "text-yellow-400 transition-all duration-500 scale-125 transform delay-500" : "text-slate-200 scale-75 transform";
+
+      // Set Results metrics texts
+      document.getElementById('results-total-score').innerText = score;
+      document.getElementById('results-accuracy').innerText = `${accuracyDisplay}%`;
+
+      // Set Completions badge and quote depending on star status
+      let badgeEmoji = "🥉 BRONZE SCROLL";
+      let feedbackEn = "Great start, explorer! Keep reading the book sets to gather deeper insights!";
+      let feedbackMy = "Satu permulaan yang hebat! Teruskan membaca set buku untuk mengumpul kebijaksanaan murni!";
+
+      if (starsEarned === 3) {
+        badgeEmoji = "🥇 GOLDEN DHARMA SCROLL";
+        feedbackEn = "Sensational! You are truly a Master of Buddhist Ethical Values! Exemplary wisdom!";
+        feedbackMy = "Luar biasa! Anda adalah Sarjana Sejati Nilai Etika Buddha! Kebijaksanaan yang patut dicontohi!";
+      } else if (starsEarned === 2) {
+        badgeEmoji = "🥈 SILVER SCROLL";
+        feedbackEn = "Superb job! You clearly understand noble actions and character boundaries!";
+        feedbackMy = "Sangat bagus! Anda jelas memahami sempadan watak murni dan tindakan beretika!";
+      }
+
+      document.getElementById('results-medal').innerText = starsEarned === 3 ? "🥇" : (starsEarned === 2 ? "🥈" : "🥉");
+      document.getElementById('results-feedback-en').innerText = `"${feedbackEn}"`;
+      document.getElementById('results-feedback-my').innerText = `"${feedbackMy}"`;
+
+      // PERSIST HIGHSCORE
+      saveHighscore(activeLevel.id, score);
+      
+      // Save global highest to Leaderboard
+      registerLeaderboardEntry(currentPlayerName, currentPlayerAvatar, score);
+    }
+
+    function restartCurrentLevel() {
+      playSynthSFX('click');
+      startLevel(activeLevel.id);
+    }
+
+    function saveHighscore(levelId, newScore) {
+      const stored = safeJsonParse(safeStorage.getItem('buddhist_ethics_highscores'), {});
+      const previous = stored[levelId] || 0;
+      if (newScore > previous) {
+        stored[levelId] = newScore;
+        safeStorage.setItem('buddhist_ethics_highscores', JSON.stringify(stored));
+      }
+    }
+
+    function resetHighscores() {
+      playSynthSFX('click');
+      // Set empty state safely without native alerts/confirms
+      const stored = {};
+      safeStorage.setItem('buddhist_ethics_highscores', JSON.stringify(stored));
+      buildDashboard();
+      
+      // Trigger sandbox-safe custom success dialog
+      document.getElementById('popup-reset-success').classList.remove('hidden');
+    }
+
+    // 5. Leaderboard Registry Management
+    function registerLeaderboardEntry(name, avatar, newScore) {
+      let scoresList = safeJsonParse(safeStorage.getItem('buddhist_ethics_leaderboard'), null);
+      if (!scoresList) {
+        scoresList = [...defaultLeaderboard];
+      }
+
+      // Check if entry already exists
+      const existingUserIdx = scoresList.findIndex(user => user.name.toLowerCase() === name.toLowerCase());
+      if (existingUserIdx !== -1) {
+        // Save highest score only
+        if (newScore > scoresList[existingUserIdx].score) {
+          scoresList[existingUserIdx].score = newScore;
+          scoresList[existingUserIdx].avatar = avatar; // keep latest chosen avatar
+        }
+      } else {
+        scoresList.push({ name: name, avatar: avatar, score: newScore });
+      }
+
+      // Sort scores descending
+      scoresList.sort((a, b) => b.score - a.score);
+      
+      // Slice to top 15 ranks
+      const topScores = scoresList.slice(0, 15);
+      safeStorage.setItem('buddhist_ethics_leaderboard', JSON.stringify(topScores));
+      
+      buildLeaderboard();
+    }
+
+    function buildLeaderboard() {
+      const rowsContainer = document.getElementById('leaderboard-rows');
+      rowsContainer.innerHTML = '';
+
+      let scoresList = safeJsonParse(safeStorage.getItem('buddhist_ethics_leaderboard'), null);
+      if (!scoresList) {
+        scoresList = [...defaultLeaderboard];
+        safeStorage.setItem('buddhist_ethics_leaderboard', JSON.stringify(scoresList));
+      }
+
+      scoresList.forEach((row, idx) => {
+        const div = document.createElement('div');
+        div.className = `grid grid-cols-12 items-center p-2.5 rounded-xl text-sm font-bold shadow-sm transition-all ${row.name === currentPlayerName ? 'bg-amber-100 border-2 border-amber-400 font-extrabold scale-[1.01]' : 'bg-white border border-indigo-50 hover:bg-indigo-50/50'}`;
+        
+        let rankBadge = `${idx + 1}`;
+        if (idx === 0) rankBadge = "🥇";
+        else if (idx === 1) rankBadge = "🥈";
+        else if (idx === 2) rankBadge = "🥉";
+
+        div.innerHTML = `
+          <div class="col-span-2 text-center font-kids-title text-base text-indigo-900">${rankBadge}</div>
+          <div class="col-span-2 text-center text-2xl">${row.avatar}</div>
+          <div class="col-span-5 text-indigo-950 truncate">${row.name}</div>
+          <div class="col-span-3 text-center text-indigo-600 font-extrabold">${row.score} pts</div>
+        `;
+        rowsContainer.appendChild(div);
+      });
+    }
+
+
+    // ==========================================
+    // AUDIO VOL & MUSIC CONTROL TRIGGERS
+    // ==========================================
+    function toggleMusic() {
+      initAudioContext();
+      isMusicOn = !isMusicOn;
+      
+      const btn = document.getElementById('btn-music-toggle');
+      if (isMusicOn) {
+        btn.className = "bg-green-500 hover:bg-green-600 active:scale-95 text-white font-bold py-2 px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all";
+        btn.innerHTML = `<i class="fa-solid fa-music animate-spin"></i> <span>MUSIC: ON</span>`;
+        startBGMLoop();
+      } else {
+        btn.className = "bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold py-2 px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all";
+        btn.innerHTML = `<i class="fa-solid fa-music"></i> <span>MUSIC: OFF</span>`;
+        stopBGMLoop();
+      }
+    }
+
+    function toggleBooster() {
+      playSynthSFX('click');
+      const btn = document.getElementById('btn-booster');
+      if (currentVolumeLevel === 'normal') {
+        currentVolumeLevel = 'loud';
+        btn.innerHTML = `<i class="fa-solid fa-volume-high text-yellow-300"></i> <span>BOOSTER: LOUD</span>`;
+        btn.className = "bg-yellow-500 hover:bg-yellow-600 active:scale-95 text-white font-bold py-2 px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all";
+      } else {
+        currentVolumeLevel = 'normal';
+        btn.innerHTML = `<i class="fa-solid fa-volume-high"></i> <span>BOOSTER: NORMAL</span>`;
+        btn.className = "bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold py-2 px-4 rounded-xl text-xs md:text-sm flex items-center gap-2 shadow-md transition-all";
+      }
+    }
+
+
+    // ==========================================
+    // CANVAS CELEBRATION (CONFETTI EXPLOSIONS)
+    // ==========================================
+    let confettiArray = [];
+    let celebrateAnimationId = null;
+
+    function triggerSuccessCelebration() {
+      const canvas = document.getElementById('canvas-celebrate');
+      canvas.classList.remove('hidden');
+      
+      // Update canvas viewport scale dynamically safely
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#FFDE4D', '#FF8A08', '#FFC0D9', '#4D96FF', '#6BCB77', '#FF6B6B'];
+      confettiArray = [];
+
+      for (let i = 0; i < 75; i++) {
+        confettiArray.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          size: Math.random() * 8 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedX: (Math.random() - 0.5) * 15,
+          speedY: (Math.random() - 0.7) * 15 - 5,
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+
+      if (celebrateAnimationId) cancelAnimationFrame(celebrateAnimationId);
+      animateCelebration();
+    }
+
+    function animateCelebration() {
+      const canvas = document.getElementById('canvas-celebrate');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let activeParticles = 0;
+
+      confettiArray.forEach(p => {
+        if (p.opacity > 0) {
+          activeParticles++;
+          p.x += p.speedX;
+          p.y += p.speedY;
+          p.speedY += 0.25; // simulate light gravity
+          p.rotation += p.rotationSpeed;
+          p.opacity -= 0.015;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.opacity;
+          
+          // Randomly draw circles or small ribbons
+          if (Math.random() > 0.5) {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size / 2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+
+      if (activeParticles > 0) {
+        celebrateAnimationId = requestAnimationFrame(animateCelebration);
+      } else {
+        canvas.classList.add('hidden');
+      }
+    }
+
+    // Dynamic responsive sizing listener
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('canvas-celebrate');
+      if (canvas && !canvas.classList.contains('hidden')) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+  </script>
+</body>
+</html>

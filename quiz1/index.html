@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mr. Eli's Garden: Ethics & Values in Judaism Quiz Game</title>
+  
+  <!-- Tailwind CSS for modern responsive styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts for child-friendly rounded appearance -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #e8f5e9 0%, #c8e6c9 100%) !important;
+      background-attachment: fixed !important;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    
+    h1, h2, h3, .font-kids {
+      font-family: 'Fredoka', sans-serif;
+    }
+    
+    header {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+      border-bottom: 4px solid #c8e6c9 !important;
+    }
+
+    main {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Modals full-screen overlay fallback styling */
+    .fixed.inset-0 {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+    }
+
+    .celebrate-bg {
+      background-color: rgba(0, 0, 0, 0.5) !important;
+      backdrop-filter: blur(4px) !important;
+      z-index: 50 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px;
+    }
+
+    /* Fixed size safety for correct/wrong cards */
+    .celebrate-bg > div {
+      background: #ffffff !important;
+      border-radius: 32px !important;
+      padding: 32px !important;
+      max-width: 420px !important;
+      width: 100% !important;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2) !important;
+      box-sizing: border-box !important;
+      text-align: center !important;
+    }
+
+    /* Robust Canvas placement to prevent viewport issues */
+    #fireworks-canvas {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      pointer-events: none !important;
+      z-index: 60 !important;
+    }
+
+    /* Dynamic responsive grids fallback */
+    .grid {
+      display: grid !important;
+    }
+    @media (min-width: 768px) {
+      .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+      .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    
+    /* Animated bouncing garden elements */
+    .bounce-slow {
+      animation: bounce 3s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    .pop-in {
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* Custom star animation */
+    .star-pop {
+      animation: starPop 0.6s ease-out;
+    }
+    @keyframes starPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.4) rotate(15deg); }
+      100% { transform: scale(1); }
+    }
+
+    /* -------------------------------------------------------------
+       CRITICAL SOLID LOCAL & OFFLINE FALLBACK STYLES
+       Guarantees layout rendering even if cdn.tailwindcss.com fails.
+       Must reside at the absolute bottom to override custom display classes.
+       ------------------------------------------------------------- */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-slate-800">
+
+  <!-- TOP HEADER MENU -->
+  <header class="sticky top-0 z-30 px-4 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <!-- Logo & Title -->
+      <div class="flex items-center space-x-2 cursor-pointer" onclick="backToMenu()">
+        <svg class="w-10 h-10 text-green-600 bounce-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div>
+          <h1 class="text-xl md:text-2xl text-green-700 font-bold leading-none">MR. ELI'S GARDEN</h1>
+          <p class="text-[10px] md:text-xs text-slate-500 font-semibold uppercase tracking-wider">Ethics & Values Quiz Game</p>
+        </div>
+      </div>
+
+      <!-- Controls (Sound + Menu) -->
+      <div class="flex items-center space-x-2">
+        <!-- Background Music Toggle -->
+        <button id="btn-music" onclick="toggleMusic()" class="bg-yellow-400 hover:bg-yellow-500 border-b-4 border-yellow-600 text-slate-900 font-bold px-3 py-2 rounded-full flex items-center space-x-1 transition duration-150 text-xs md:text-sm shadow-sm">
+          <span id="music-icon" class="text-base">🎵</span>
+          <span id="music-text" class="hidden sm:inline">Music: On</span>
+        </button>
+        <!-- Sound FX Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" class="bg-orange-400 hover:bg-orange-500 border-b-4 border-orange-600 text-white font-bold px-3 py-2 rounded-full flex items-center space-x-1 transition duration-150 text-xs md:text-sm shadow-sm">
+          <span id="sound-icon" class="text-base">🔊</span>
+          <span id="sound-text" class="hidden sm:inline">Sound: On</span>
+        </button>
+        <!-- Back to Menu button -->
+        <button id="btn-back" onclick="backToMenu()" class="hidden bg-rose-500 hover:bg-rose-600 border-b-4 border-rose-700 text-white font-bold px-4 py-2 rounded-full flex items-center space-x-1 transition duration-150 text-xs md:text-sm shadow-sm">
+          <span>🏠</span>
+          <span>Menu Utama / Main Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN AREA CONTAINER -->
+  <main>
+
+    <!-- SCREEN 1: MAIN MENU / MODULE SELECTION -->
+    <div id="screen-menu" class="w-full space-y-8 py-4">
+      <div class="text-center space-y-4">
+        <div class="inline-block relative">
+          <!-- Fun child illustration style SVGs -->
+          <svg class="w-32 h-32 mx-auto bounce-slow text-green-600" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M50 15 C30 15, 15 30, 15 50 C15 70, 35 85, 50 95 C65 85, 85 70, 85 50 C85 30, 70 15, 50 15 Z M50 85 C40 75, 25 60, 25 50 C25 38, 35 28, 50 28 C65 28, 75 38, 75 50 C75 60, 60 75, 50 85 Z" fill="#4caf50"/>
+            <circle cx="50" cy="50" r="10" fill="#fbc02d"/>
+            <path d="M50 28 L50 10" stroke="#8bc34a" stroke-width="4"/>
+            <path d="M30 45 Q20 30 15 45 Q25 48 30 45" fill="#a1887f"/>
+            <path d="M70 45 Q80 30 85 45 Q75 48 70 45" fill="#a1887f"/>
+          </svg>
+          <span class="absolute bottom-0 right-2 text-4xl">🌸</span>
+          <span class="absolute top-0 left-2 text-4xl">🦋</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-kids text-green-800 font-extrabold tracking-tight drop-shadow-sm leading-tight">
+          COMPARATIVE RELIGION:<br>ETHICS & VALUES IN WORLD RELIGIONS
+        </h2>
+        <p class="text-xl md:text-2xl text-slate-600 font-semibold max-w-2xl mx-auto">
+          Explore the beautiful stories of <span class="text-blue-600 font-bold underline decoration-wavy">Judaism</span> with Mr. Eli and Lili!
+          <br><span class="text-sm md:text-base text-slate-500 italic block mt-1">Terokai kisah-kisah indah agama Yahudi bersama Mr. Eli dan Lili!</span>
+        </p>
+      </div>
+
+      <!-- Book List / Module Grid -->
+      <div class="grid grid-cols-2 gap-6 pt-4">
+        <!-- Module 1 Card -->
+        <button onclick="startQuiz(1)" class="group bg-gradient-to-br from-emerald-50 to-emerald-100 hover:from-emerald-100 hover:to-emerald-200 border-4 border-emerald-400 hover:border-emerald-500 rounded-3xl p-6 text-left shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 opacity-20 group-hover:scale-110 transition-transform duration-300">
+            <span class="text-8xl">🌱</span>
+          </div>
+          <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">BOOK 1</span>
+          <h3 class="text-2xl font-bold text-emerald-900 font-kids mt-1 leading-tight">Judaism: Human Nature & Purpose of Life</h3>
+          <p class="text-sm text-emerald-700 italic font-semibold mt-1">Sifat Manusia & Tujuan Hidup dalam Agama Yahudi</p>
+          <div class="mt-4 flex items-center text-emerald-800 font-bold text-sm space-x-1">
+            <span>Play Quiz (10 Questions)</span> <span class="group-hover:translate-x-1 transition-transform">➡️</span>
+          </div>
+        </button>
+
+        <!-- Module 2 Card -->
+        <button onclick="startQuiz(2)" class="group bg-gradient-to-br from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 border-4 border-amber-400 hover:border-amber-500 rounded-3xl p-6 text-left shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 opacity-20 group-hover:scale-110 transition-transform duration-300">
+            <span class="text-8xl">🌴</span>
+          </div>
+          <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">BOOK 2</span>
+          <h3 class="text-2xl font-bold text-amber-900 font-kids mt-1 leading-tight">Judaism: The Social Virtues (Sedaqah & Zekhut)</h3>
+          <p class="text-sm text-amber-700 italic font-semibold mt-1">Kebajikan Sosial dalam Agama Yahudi</p>
+          <div class="mt-4 flex items-center text-amber-800 font-bold text-sm space-x-1">
+            <span>Play Quiz (10 Questions)</span> <span class="group-hover:translate-x-1 transition-transform">➡️</span>
+          </div>
+        </button>
+
+        <!-- Module 3 Card -->
+        <button onclick="startQuiz(3)" class="group bg-gradient-to-br from-sky-50 to-sky-100 hover:from-sky-100 hover:to-sky-200 border-4 border-sky-400 hover:border-sky-500 rounded-3xl p-6 text-left shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 opacity-20 group-hover:scale-110 transition-transform duration-300">
+            <span class="text-8xl">🪜</span>
+          </div>
+          <span class="bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">BOOK 3</span>
+          <h3 class="text-2xl font-bold text-sky-900 font-kids mt-1 leading-tight">Judaism: Personal Virtue & Ladder of Virtues</h3>
+          <p class="text-sm text-sky-700 italic font-semibold mt-1">Kebajikan Peribadi & Tangga Kebajikan</p>
+          <div class="mt-4 flex items-center text-sky-800 font-bold text-sm space-x-1">
+            <span>Play Quiz (10 Questions)</span> <span class="group-hover:translate-x-1 transition-transform">➡️</span>
+          </div>
+        </button>
+
+        <!-- Module 4 Card -->
+        <button onclick="startQuiz(4)" class="group bg-gradient-to-br from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 border-4 border-purple-400 hover:border-purple-500 rounded-3xl p-6 text-left shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 opacity-20 group-hover:scale-110 transition-transform duration-300">
+            <span class="text-8xl">🍎</span>
+          </div>
+          <span class="bg-purple-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">BOOK 4</span>
+          <h3 class="text-2xl font-bold text-purple-900 font-kids mt-1 leading-tight">Judaism: Good & Bad Character (Torah Laws)</h3>
+          <p class="text-sm text-purple-700 italic font-semibold mt-1">Kebaikan & Keburukan Watak (Hukum Torah)</p>
+          <div class="mt-4 flex items-center text-purple-800 font-bold text-sm space-x-1">
+            <span>Play Quiz (10 Questions)</span> <span class="group-hover:translate-x-1 transition-transform">➡️</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Quick Action: Leaderboard View -->
+      <div class="flex justify-center pt-4">
+        <button onclick="showLeaderboardView()" class="bg-violet-600 hover:bg-violet-700 border-b-4 border-violet-900 text-white font-kids text-xl px-8 py-4 rounded-3xl transition duration-150 shadow-lg flex items-center space-x-3 transform hover:scale-105">
+          <span>🏆</span>
+          <span>View High Scores / Papan Pendahulu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: ACTIVE QUIZ AREA -->
+    <div id="screen-quiz" class="w-full max-w-3xl hidden space-y-6">
+      
+      <!-- Status & Progress Indicator -->
+      <div class="flex flex-col sm:flex-row justify-between items-center bg-white/70 backdrop-blur rounded-3xl p-4 border-2 border-green-200 gap-3 shadow-md">
+        <div class="flex items-center space-x-2">
+          <span class="text-2xl">📖</span>
+          <div>
+            <h4 id="quiz-book-tag" class="text-xs font-bold text-green-800 uppercase tracking-wider">Book Name Tag</h4>
+            <p id="quiz-question-number" class="text-sm font-semibold text-slate-500">Question 1 of 10</p>
+          </div>
+        </div>
+
+        <!-- Progress bar container -->
+        <div class="w-full sm:w-1/3 bg-slate-200 h-4 rounded-full overflow-hidden border border-slate-300">
+          <div id="quiz-progress" class="bg-green-500 h-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+
+        <!-- Bintang / Stars collection with cute bounce -->
+        <div class="flex items-center space-x-1 font-kids bg-yellow-100 border border-yellow-300 px-4 py-1.5 rounded-full shadow-inner">
+          <span class="text-xl star-pop inline-block">⭐</span>
+          <span id="quiz-score-stars" class="text-lg text-yellow-800 font-bold">0 / 0 Stars</span>
+        </div>
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="bg-white border-b-[8px] border-green-200 border-2 rounded-[32px] p-6 md:p-8 shadow-xl relative overflow-hidden pop-in">
+        <div class="absolute top-0 left-0 right-0 h-4 bg-gradient-to-r from-emerald-400 via-green-400 to-yellow-300"></div>
+        
+        <!-- Story Reference Badge -->
+        <div class="bg-blue-50 text-blue-800 text-xs font-bold px-3 py-1 rounded-md inline-flex items-center space-x-1 border border-blue-200 mb-4">
+          <span>💬</span>
+          <span id="quiz-reference-text">From the story of Lili & Mr. Eli</span>
+        </div>
+
+        <!-- Question Text Block -->
+        <div class="space-y-3 mb-8">
+          <h3 id="question-en" class="text-2xl md:text-3xl font-kids text-slate-800 font-extrabold leading-tight">Primary English Question here?</h3>
+          <p id="question-my" class="text-lg text-slate-500 italic font-semibold border-l-4 border-green-300 pl-3">Soalan Bahasa Melayu diterjemah di sini?</p>
+        </div>
+
+        <!-- Answer Options list -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+          <!-- Dynamically populated answer choices -->
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="flex justify-between items-center px-2">
+        <button onclick="backToMenu()" class="text-rose-600 hover:text-rose-700 font-bold flex items-center space-x-1 transition duration-150">
+          <span>⬅️</span>
+          <span>Quit to Menu / Keluar</span>
+        </button>
+        <span class="text-slate-500 text-xs font-bold uppercase tracking-widest">Ethics and Values in Judaism</span>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: COMPLETION / VICTORY SUMMARY -->
+    <div id="screen-victory" class="w-full max-w-xl hidden text-center space-y-8 pop-in py-6">
+      <div class="bg-white border-b-[8px] border-yellow-300 border-2 rounded-[32px] p-8 shadow-2xl space-y-6 relative">
+        <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 text-7xl">🏆</div>
+        
+        <div class="pt-6 space-y-2">
+          <h2 class="text-4xl font-kids text-slate-800 font-extrabold leading-tight">QUIZ COMPLETED!</h2>
+          <p class="text-lg text-green-600 font-bold uppercase tracking-wider">Tahniah! Anda Berjaya!</p>
+        </div>
+
+        <!-- Score Stars summary graphics -->
+        <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border-2 border-yellow-200 p-6 rounded-2xl inline-block mx-auto">
+          <div class="text-slate-500 text-xs font-bold uppercase tracking-wider">Your Stars Collected / Jumlah Bintang</div>
+          <div class="flex justify-center items-center space-x-2 my-2">
+            <span class="text-4xl text-yellow-500">⭐⭐⭐</span>
+          </div>
+          <div id="victory-score-ratio" class="text-3xl font-kids text-amber-700 font-black">10 / 10</div>
+          <p id="victory-comment" class="text-slate-600 font-semibold italic mt-2 text-sm">Excellent! You are a brilliant helper in Mr. Eli's Garden!</p>
+        </div>
+
+        <!-- Leaderboard Input field -->
+        <div class="bg-slate-50 p-4 border border-slate-200 rounded-2xl text-left space-y-3">
+          <label for="player-name" class="block font-kids text-slate-700 text-sm font-semibold">
+            Save your score on the leaderboard! Enter your name:<br>
+            <span class="text-slate-400 italic text-xs font-sans">Simpan markah anda dalam papan pendahulu! Masukkan nama:</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="player-name" placeholder="E.g. Lili / Adam" maxlength="15" class="bg-white border-2 border-slate-300 rounded-xl px-4 py-3 flex-grow font-kids text-lg focus:border-green-500 focus:outline-none uppercase">
+            <button onclick="submitScore()" class="bg-green-600 hover:bg-green-700 border-b-4 border-green-900 text-white font-kids text-lg px-6 py-3 rounded-xl transition duration-150 shadow-md">
+              Save Score
+            </button>
+          </div>
+          <p id="victory-save-status" class="text-xs font-bold text-green-600 hidden">✓ Score saved successfully!</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+          <button onclick="restartActiveQuiz()" class="bg-yellow-400 hover:bg-yellow-500 border-b-4 border-yellow-600 text-slate-900 font-kids text-lg px-6 py-4 rounded-2xl flex-1 transition duration-150 shadow-md">
+            🔁 Retry Quiz / Cuba Lagi
+          </button>
+          <button onclick="backToMenu()" class="bg-slate-600 hover:bg-slate-700 border-b-4 border-slate-900 text-white font-kids text-lg px-6 py-4 rounded-2xl flex-1 transition duration-150 shadow-md">
+            🏠 Main Menu / Menu Utama
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: LEADERBOARD DISPLAY -->
+    <div id="screen-leaderboard" class="w-full max-w-xl hidden text-center space-y-6 pop-in py-6">
+      <div class="bg-white border-b-[8px] border-violet-200 border-2 rounded-[32px] p-8 shadow-2xl space-y-6">
+        <h2 class="text-4xl font-kids text-violet-800 font-extrabold tracking-tight">🏆 LEADERBOARD</h2>
+        <p class="text-slate-500 italic font-semibold text-sm">Who is the top gardener helper? / Siapakah pembantu taman yang paling hebat?</p>
+
+        <!-- Dynamic Leaderboard Table -->
+        <div class="overflow-hidden border-2 border-violet-100 rounded-2xl">
+          <table class="w-full text-left">
+            <thead class="bg-violet-50 text-violet-800 font-kids text-sm uppercase">
+              <tr>
+                <th class="px-4 py-3">Rank</th>
+                <th class="px-4 py-3">Helper Name</th>
+                <th class="px-4 py-3">Book</th>
+                <th class="px-4 py-3 text-right">Stars</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody" class="divide-y divide-violet-50 font-kids text-slate-700">
+              <!-- Dynamically rendered -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between items-center pt-4">
+          <button onclick="clearLeaderboard()" class="text-slate-400 hover:text-slate-600 text-xs font-bold underline">
+            Clear Leaderboard Records
+          </button>
+          <button onclick="backToMenu()" class="bg-violet-600 hover:bg-violet-700 border-b-4 border-violet-900 text-white font-kids text-lg px-8 py-3 rounded-2xl transition duration-150 shadow-md">
+            🏠 Back to Menu / Kembali ke Menu
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODALS OVERLAYS FOR CONGRATS / RETRY INTERACTION (KIDS GAME EXPERIENCE) -->
+  <!-- MODAL A: CORRECT ANSWER POPUP -->
+  <div id="modal-correct" class="fixed inset-0 celebrate-bg hidden">
+    <div>
+      <!-- Fun cartoon graphic / confetti -->
+      <div class="text-7xl">🎉</div>
+      <div class="space-y-1">
+        <h3 class="text-3xl font-kids text-green-600 font-extrabold uppercase">CORRECT!</h3>
+        <p class="text-lg text-slate-600 font-bold">BETUL! TAHNIAH!</p>
+      </div>
+      <!-- Ribbon animation -->
+      <p class="text-sm font-semibold text-slate-500 italic my-3" id="correct-hint">Every kind deed reconstructs the path of life!</p>
+      <div class="bg-yellow-50 rounded-2xl py-2 px-4 border border-yellow-200 inline-block mb-4">
+        <span class="text-lg font-bold text-yellow-700">⭐ +1 Golden Star!</span>
+      </div>
+      <button onclick="nextQuestion()" class="w-full bg-green-500 hover:bg-green-600 border-b-4 border-green-700 text-white font-kids text-xl py-4 rounded-2xl transition duration-150 shadow-md">
+        Continue / Seterusnya ➡️
+      </button>
+    </div>
+    <!-- Visual Fireworks Canvas overlay -->
+    <canvas id="fireworks-canvas"></canvas>
+  </div>
+
+  <!-- MODAL B: WRONG ANSWER POPUP -->
+  <div id="modal-wrong" class="fixed inset-0 celebrate-bg hidden">
+    <div>
+      <div class="text-7xl">🌸</div>
+      <div class="space-y-1">
+        <h3 class="text-3xl font-kids text-rose-500 font-extrabold uppercase">OH NO!</h3>
+        <p class="text-lg text-slate-600 font-bold">CUBA LAGI!</p>
+      </div>
+      <!-- Encouraging text -->
+      <p class="text-sm text-slate-500 font-semibold my-2" id="wrong-hint-text">Keep going! Let's help rebuild that garden path together!</p>
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-slate-600 italic text-xs font-medium text-left mb-4">
+        <strong>Mr. Eli's Hint:</strong> <span id="wrong-explanation">Think about what we discussed in the garden!</span>
+      </div>
+      <button onclick="closeWrongModal()" class="w-full bg-rose-500 hover:bg-rose-600 border-b-4 border-rose-700 text-white font-kids text-xl py-4 rounded-2xl transition duration-150 shadow-md">
+        Try Again / Cuba Lagi 💪
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 py-6 px-4 border-t-4 border-green-800 text-center text-xs md:text-sm font-medium">
+    <div class="max-w-6xl mx-auto space-y-2">
+      <p>Judaism: Human Nature, Personal & Social Virtues, and Good/Bad Character Quiz Game.</p>
+      <p class="text-[11px] text-slate-500">&copy; 2026 DR. MRAR Comparative Religion Series. All educational material belongs to Dr. MRAR. Programmed with Interactive Graphics and synthesized Audio Engines.</p>
+    </div>
+  </footer>
+
+  <!-- SOUND EFFECTS ENGINE & LOGIC (WEB AUDIO API) -->
+  <script>
+    // Pure Javascript Synthesizer (Web Audio API) for cheerful sounds without external dependencies
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicPlaying = false;
+        this.musicInterval = null;
+        this.currentNote = 0;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {
+          console.warn("AudioContext could not be initialized:", e);
+        }
+      }
+
+      playClick() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.type = 'sine';
+          const now = this.ctx.currentTime;
+          osc.frequency.setValueAtTime(450, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.08);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } catch (e) {
+          console.warn("Click sound failed:", e);
+        }
+      }
+
+      playCorrect() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Ascending sparkly notes
+          this.playTone(523.25, 'sine', 0.15, now, 0.15); // C5
+          this.playTone(659.25, 'sine', 0.15, now + 0.08, 0.15); // E5
+          this.playTone(783.99, 'sine', 0.15, now + 0.16, 0.15); // G5
+          this.playTone(1046.50, 'sine', 0.3, now + 0.24, 0.2); // C6
+        } catch (e) {
+          console.warn("Correct answer sound failed:", e);
+        }
+      }
+
+      playIncorrect() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Soft sad slide downward
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.32);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } catch (e) {
+          console.warn("Incorrect answer sound failed:", e);
+        }
+      }
+
+      playTone(freq, type, duration, startTime, vol) {
+        try {
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(vol, startTime);
+          
+          // Completely safe linear audio ramps to prevent browser state failure errors
+          gain.gain.linearRampToValueAtTime(0.01, startTime + duration);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        } catch (e) {
+          console.warn("Tone playback failed:", e);
+        }
+      }
+
+      playVictory() {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Happy cartoon tune
+          const melody = [523.25, 523.25, 523.25, 659.25, 587.33, 698.46, 783.99, 1046.50];
+          const durations = [0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.4];
+          let delay = 0;
+          for (let i = 0; i < melody.length; i++) {
+            this.playTone(melody[i], 'triangle', durations[i], now + delay, 0.2);
+            delay += durations[i] + 0.03;
+          }
+        } catch (e) {
+          console.warn("Victory chime failed:", e);
+        }
+      }
+
+      startMusic() {
+        if (this.musicPlaying) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          this.musicPlaying = true;
+          
+          // Simple pentatonic garden loop (C major)
+          const notes = [
+            261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66,
+            329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 261.63
+          ];
+          
+          this.musicInterval = setInterval(() => {
+            if (this.muted || !this.musicPlaying) return;
+            try {
+              if (!this.ctx) return;
+              const now = this.ctx.currentTime;
+              const note = notes[this.currentNote % notes.length];
+              // Plucky background tone
+              this.playTone(note, 'sine', 0.25, now, 0.05);
+              
+              // Bass beat every 4th note
+              if (this.currentNote % 4 === 0) {
+                this.playTone(note / 2, 'triangle', 0.4, now, 0.06);
+              }
+              this.currentNote++;
+            } catch (innerErr) {
+              // Silently handle any interval loop conflicts
+            }
+          }, 320);
+        } catch (e) {
+          console.warn("Music start failed:", e);
+        }
+      }
+
+      stopMusic() {
+        this.musicPlaying = false;
+        if (this.musicInterval) {
+          clearInterval(this.musicInterval);
+          this.musicInterval = null;
+        }
+      }
+    }
+
+    const soundEngine = new SoundEngine();
+
+    function toggleMusic() {
+      try {
+        soundEngine.init();
+        if (soundEngine.musicPlaying) {
+          soundEngine.stopMusic();
+          document.getElementById('music-text').innerText = "Music: Off";
+          document.getElementById('music-icon').innerText = "🔇";
+        } else {
+          soundEngine.startMusic();
+          document.getElementById('music-text').innerText = "Music: On";
+          document.getElementById('music-icon').innerText = "🎵";
+        }
+        soundEngine.playClick();
+      } catch (err) {
+        console.warn("Toggle music interface failed gracefully:", err);
+      }
+    }
+
+    function toggleSound() {
+      try {
+        soundEngine.init();
+        soundEngine.muted = !soundEngine.muted;
+        if (soundEngine.muted) {
+          document.getElementById('sound-text').innerText = "Sound: Off";
+          document.getElementById('sound-icon').innerText = "🔇";
+        } else {
+          document.getElementById('sound-text').innerText = "Sound: On";
+          document.getElementById('sound-icon').innerText = "🔊";
+        }
+        soundEngine.playClick();
+      } catch (err) {
+        console.warn("Toggle sound interface failed gracefully:", err);
+      }
+    }
+
+    // Auto-initialize background music on any user action
+    window.addEventListener('click', function startOnFirstClick() {
+      soundEngine.init();
+      soundEngine.startMusic();
+      window.removeEventListener('click', startOnFirstClick);
+    });
+  </script>
+
+  <!-- GAME QUIZ DATA (BOOKS 1 - 4) -->
+  <script>
+    const questionsDatabase = {
+      // BOOK 1: Human Nature and Purpose of Life
+      1: [
+        {
+          id: 101,
+          questionEn: "What does being made in 'God's image' mean in Judaism?",
+          questionMy: "Apakah maksud dicipta menurut 'gambar Tuhan' dalam agama Yahudi?",
+          reference: "Genesis 1:26 Story of Lili & Mr. Eli",
+          choices: [
+            { textEn: "Having the freedom and power to choose good or evil, love or hate", textMy: "Mempunyai kebebasan dan kuasa untuk memilih baik atau jahat, kasih atau benci" },
+            { textEn: "Looking physically similar to God on the outside", textMy: "Kelihatan serupa secara fizikal dengan Tuhan di sebelah luar" },
+            { textEn: "Being immortal and invulnerable to pain", textMy: "Menjadi kekal abadi dan kebal terhadap kesakitan" },
+            { textEn: "Having superior physical powers over other species", textMy: "Mempunyai kuasa fizikal yang lebih tinggi daripada spesies lain" }
+          ],
+          correctIdx: 0,
+          explanation: "As Mr. Eli explains, being made in God's image means having something special inside—the power to choose between good or evil."
+        },
+        {
+          id: 102,
+          questionEn: "What special seed did God plant in humans, according to Mr. Eli?",
+          questionMy: "Apakah benih khas yang ditanam oleh Tuhan dalam diri manusia menurut Mr. Eli?",
+          reference: "Page 5: The Seed of Free Will",
+          choices: [
+            { textEn: "The seed of free will", textMy: "Benih kehendak bebas" },
+            { textEn: "The seed of physical immortality", textMy: "Benih fizikal yang kekal abadi" },
+            { textEn: "The seed of absolute knowledge of the future", textMy: "Benih pengetahuan mutlak tentang masa depan" },
+            { textEn: "The seed of gardening mastery", textMy: "Benih penguasaan berkebun" }
+          ],
+          correctIdx: 0,
+          explanation: "God planted the seed of free will inside our hearts and minds so we can make our own choices."
+        },
+        {
+          id: 103,
+          questionEn: "Which verse in the Hebrew Bible represents the connection to being created in God's image?",
+          questionMy: "Ayat manakah dalam Alkitab Ibrani yang mewakili hubungan dicipta menurut rupa Tuhan?",
+          reference: "Page 7: Genesis Connection",
+          choices: [
+            { textEn: "Genesis 1:26", textMy: "Kejadian 1:26" },
+            { textEn: "Genesis 3:15", textMy: "Kejadian 3:15" },
+            { textEn: "Exodus 20:2", textMy: "Keluaran 20:2" },
+            { textEn: "Leviticus 19:18", textMy: "Imamat 19:18" }
+          ],
+          correctIdx: 0,
+          explanation: "The connection is Genesis 1:26: 'Let us make man in our image, after our likeness.'"
+        },
+        {
+          id: 104,
+          questionEn: "According to Judaism, why did the smooth path between humans and God become cracked long ago?",
+          questionMy: "Menurut agama Yahudi, mengapakah laluan lancar antara manusia dan Tuhan menjadi retak lama dahulu?",
+          reference: "Page 9: The Broken Path",
+          choices: [
+            { textEn: "Because Adam and Eve disobeyed God in the garden", textMy: "Kerana Adam dan Hawa tidak mematuhi Tuhan di dalam taman" },
+            { textEn: "Because of a massive earthquake in Israel", textMy: "Kerana gempa bumi besar yang melanda Israel" },
+            { textEn: "Because people forgot how to construct stone roads", textMy: "Kerana manusia terlupa cara membina jalan batu" },
+            { textEn: "Because the olive trees grew too large", textMy: "Kerana pokok zaitun tumbuh terlalu besar" }
+          ],
+          correctIdx: 0,
+          explanation: "When Adam and Eve disobeyed, the smooth path between humans and God cracked and became harder to walk."
+        },
+        {
+          id: 105,
+          questionEn: "According to Mr. Eli, how do humans rebuild or 'repair the path' with God?",
+          questionMy: "Menurut Mr. Eli, bagaimanakah manusia membina semula atau 'memperbaiki laluan' dengan Tuhan?",
+          reference: "Page 11: Rebuilding the Path",
+          choices: [
+            { textEn: "Every kind deed, act of repentance, and prayer helps rebuild the path", textMy: "Setiap amalan baik, taubat, dan doa membantu membina semula jalan tersebut" },
+            { textEn: "By pouring concrete over physical garden roads", textMy: "Dengan menuang konkrit di atas jalan taman fizikal" },
+            { textEn: "By offering animal sacrifices in the temple only", textMy: "Dengan mempersembahkan korban binatang di bait suci sahaja" },
+            { textEn: "By studying scientific papers on geology", textMy: "Dengan mempelajari jurnal saintifik mengenai geologi" }
+          ],
+          correctIdx: 0,
+          explanation: "Kind deeds, repentance, and prayers rebuild that path of relationship with God and each other."
+        },
+        {
+          id: 106,
+          questionEn: "What is the relationship between 'Virtue' and 'Vice' in relation to God?",
+          questionMy: "Apakah hubungan antara 'Kebajikan' dan 'Keburukan' dalam kaitannya dengan Tuhan?",
+          reference: "Page 13: Virtue and Disobedience",
+          choices: [
+            { textEn: "Virtue brings us closer to God; Vice separates us from Him", textMy: "Kebajikan mendekatkan kita kepada Tuhan; Keburukan menjauhkan kita dari-Nya" },
+            { textEn: "Virtue is commanded, while Vice is also commanded", textMy: "Kebajikan diperintahkan, manakala Keburukan juga diperintahkan" },
+            { textEn: "Virtue is only for prophets, Vice is for common people", textMy: "Kebajikan hanya untuk para nabi, Keburukan untuk orang biasa" },
+            { textEn: "There is no difference between virtue and vice in Judaism", textMy: "Tiada perbezaan antara kebajikan dan keburukan dalam agama Yahudi" }
+          ],
+          correctIdx: 0,
+          explanation: "Virtue brings us closer, whereas vice separates us from Him."
+        },
+        {
+          id: 107,
+          questionEn: "What does the large olive tree in Mr. Eli's garden represent?",
+          questionMy: "Apakah yang diwakili oleh pokok zaitun besar di taman Mr. Eli?",
+          reference: "Page 15: The Covenant Tree",
+          choices: [
+            { textEn: "The covenant (sacred promise) between God and Israel", textMy: "Perjanjian (janji suci) antara Tuhan dan umat Israel" },
+            { textEn: "The historical physical boundary of Jerusalem", textMy: "Sempadan fizikal sejarah kota Baitulmaqdis" },
+            { textEn: "The original tree of knowledge in Eden", textMy: "Pohon pengetahuan asal di taman Eden" },
+            { textEn: "The longevity of modern agricultural techniques", textMy: "Jangka hayat teknik pertanian moden" }
+          ],
+          correctIdx: 0,
+          explanation: "The olive tree reminds Mr. Eli of the covenant (Berit)—the special promise between God and His people."
+        },
+        {
+          id: 108,
+          questionEn: "What do the individual branches of the Covenant Tree symbolize?",
+          questionMy: "Apakah simbolik dahan-dahan individu pada Pokok Perjanjian itu?",
+          reference: "Page 15: Commandments as Branches",
+          choices: [
+            { textEn: "Each branch represents a commandment (Mitzvah)", textMy: "Setiap dahan mewakili perintah (Mitzvah)" },
+            { textEn: "Each branch represents a distinct century in history", textMy: "Setiap dahan mewakili abad yang berbeza dalam sejarah" },
+            { textEn: "Each branch represents a country of the world", textMy: "Setiap dahan mewakili sebuah negara di dunia" },
+            { textEn: "Each branch represents a member of Mr. Eli's family", textMy: "Setiap dahan mewakili ahli keluarga Mr. Eli" }
+          ],
+          correctIdx: 0,
+          explanation: "Each branch is like a commandment. Following them makes the tree grow strong and full of fruit."
+        },
+        {
+          id: 109,
+          questionEn: "What is the Hebrew term used for the sacred covenant bond?",
+          questionMy: "Apakah istilah Ibrani yang digunakan untuk ikatan perjanjian suci?",
+          reference: "Page 17: The Special Relationship",
+          choices: [
+            { textEn: "Berit", textMy: "Berit" },
+            { textEn: "Sedaqah", textMy: "Sedaqah" },
+            { textEn: "Zekhut", textMy: "Zekhut" },
+            { textEn: "Torah", textMy: "Torah" }
+          ],
+          correctIdx: 0,
+          explanation: "The covenant is called 'Berit' in Hebrew, signifying a sacred bond between God and Israel."
+        },
+        {
+          id: 110,
+          questionEn: "According to Jewish teaching, what will happen in 'The Garden Restored'?",
+          questionMy: "Mengikut ajaran Yahudi, apakah yang akan berlaku di 'Taman yang Dipulihkan'?",
+          reference: "Page 19: The Hope of Restoration",
+          choices: [
+            { textEn: "All creation becomes whole again, the dead rise, and humanity lives in peace", textMy: "Semua ciptaan menjadi utuh semula, orang mati bangkit, dan manusia hidup aman" },
+            { textEn: "The physical world disappears completely", textMy: "Dunia fizikal hilang sepenuhnya" },
+            { textEn: "Only the gardeners will survive to cultivate lands", textMy: "Hanya pekebun sahaja yang akan hidup untuk mengusahakan tanah" },
+            { textEn: "Weeds will cover all original architecture", textMy: "Rumpai akan menutupi semua reka bentuk seni bina asal" }
+          ],
+          correctIdx: 0,
+          explanation: "In the hope of restoration, creation will be whole again, sin and death will end, and life will flourish like Eden."
+        }
+      ],
+
+      // BOOK 2: The Social Virtues
+      2: [
+        {
+          id: 201,
+          questionEn: "In Hebrew, the social virtues begin with righteousness, which carries the meaning of:",
+          questionMy: "Dalam bahasa Ibrani, kebajikan sosial bermula dengan kebenaran (righteousness), yang membawa maksud:",
+          reference: "Page 5: Righteousness is Charity",
+          choices: [
+            { textEn: "Charity or philanthropy (Sedaqah)", textMy: "Kebajikan atau amal jariah (Sedaqah)" },
+            { textEn: "Military dominance", textMy: "Dominasi ketenteraan" },
+            { textEn: "Isolation from other nations", textMy: "Pengasingan daripada negara lain" },
+            { textEn: "Accumulation of family heritage", textMy: "Pengumpulan harta pusaka keluarga" }
+          ],
+          correctIdx: 0,
+          explanation: "Sedaqah means both righteousness and charity. To be righteous is to express love for God through acts of charity."
+        },
+        {
+          id: 202,
+          questionEn: "Which plant is used as a scripture metaphor to represent a righteous person?",
+          questionMy: "Tumbuhan manakah yang digunakan sebagai metafora kitab suci untuk mewakili orang yang benar?",
+          reference: "Page 7 & 9: Palm Tree Metaphor",
+          choices: [
+            { textEn: "A palm tree", textMy: "Pohon tamar (palm tree)" },
+            { textEn: "A thorny rose bush", textMy: "Semak mawar yang berduri" },
+            { textEn: "A wild vine", textMy: "Pokok menjalar liar" },
+            { textEn: "A weeping willow", textMy: "Pohon willow yang menangis" }
+          ],
+          correctIdx: 0,
+          explanation: "Scripture says: 'The righteous shall flourish like the palm tree' because they are deeply rooted in love for God."
+        },
+        {
+          id: 203,
+          questionEn: "According to the Torah, how must acts of charity be conducted?",
+          questionMy: "Mengikut ajaran Torah, bagaimanakah tindakan amal jariah mesti dilakukan?",
+          reference: "Page 9: Conduct of Charity",
+          choices: [
+            { textEn: "With dignity and respect for the poor, avoiding pity", textMy: "Dengan maruah dan rasa hormat kepada orang miskin, tanpa rasa belas kasihan (pity)" },
+            { textEn: "Publicly so that everyone praises the donor", textMy: "Secara terbuka supaya semua orang memuji pemberi" },
+            { textEn: "By giving only the leftover damaged crops", textMy: "Dengan memberi hanya baki hasil tanaman yang rosak" },
+            { textEn: "Only through modern banks and digital wire transactions", textMy: "Hanya melalui bank moden dan transaksi digital" }
+          ],
+          correctIdx: 0,
+          explanation: "Acts of charity must be conducted with high dignity and respect for the poor, upholding their self-worth."
+        },
+        {
+          id: 204,
+          questionEn: "Where does true virtue reach its highest peak in Judaism?",
+          questionMy: "Di manakah kebajikan sejati mencapai kemuncaknya dalam agama Yahudi?",
+          reference: "Page 11: Beyond Obedience",
+          choices: [
+            { textEn: "In selfless actions freely chosen from love, going beyond what is commanded", textMy: "Dalam tindakan tanpa mementingkan diri yang dipilih secara bebas daripada kasih, melangkaui apa yang diperintahkan" },
+            { textEn: "In doing only the bare minimum of the commandments", textMy: "Dalam melakukan hanya tahap minimum perintah-perintah sahaja" },
+            { textEn: "In lecturing others about morality without doing deeds", textMy: "Dalam memberi syarahan kepada orang lain tanpa melakukan amalan sendiri" },
+            { textEn: "In accumulating public fame through temple rituals", textMy: "Dalam mengumpul kemasyhuran awam melalui ritual kuil" }
+          ],
+          correctIdx: 0,
+          explanation: "Highest virtue goes beyond obligation; it's a free-will gift of love that God cannot command."
+        },
+        {
+          id: 205,
+          questionEn: "What does the Hebrew word 'Zekhut' mean?",
+          questionMy: "Apakah maksud perkataan Ibrani 'Zekhut'?",
+          reference: "Page 17: Divine Favor",
+          choices: [
+            { textEn: "Merit, which serves as a source of divine favor", textMy: "Merit, yang berfungsi sebagai sumber keredaan Tuhan (divine favor)" },
+            { textEn: "A certificate of tax exemption", textMy: "Sijil pengecualian cukai" },
+            { textEn: "The physical door of the synagogue", textMy: "Pintu fizikal rumah ibadat Yahudi" },
+            { textEn: "A collection box for temple repair", textMy: "Peti kutipan wang untuk pembaikan kuil" }
+          ],
+          correctIdx: 0,
+          explanation: "Zekhut stands for 'the merit, source of divine favor' earned through pure intention and selflessness."
+        },
+        {
+          id: 206,
+          questionEn: "How is Zekhut (merit) earned, according to Mr. Eli?",
+          questionMy: "Bagaimanakah Zekhut (merit) diperoleh, menurut Mr. Eli?",
+          reference: "Page 19: Gaining Zekhut",
+          choices: [
+            { textEn: "When you choose to do good freely, not because a law forces you to", textMy: "Apabila anda memilih untuk melakukan kebaikan secara sukarela, bukan kerana dipaksa oleh undang-undang" },
+            { textEn: "By reciting scriptures at high speeds", textMy: "Dengan membaca kitab suci dengan kelajuan tinggi" },
+            { textEn: "By buying lands and dedicating them to local judges", textMy: "Dengan membeli tanah dan mendedikasikannya kepada hakim tempatan" },
+            { textEn: "By obeying only the positive commandments of Moses", textMy: "Dengan mematuhi perintah positif Musa sahaja" }
+          ],
+          correctIdx: 0,
+          explanation: "Zekhut comes from choosing good beyond the absolute letters of the law simply out of love."
+        },
+        {
+          id: 207,
+          questionEn: "In the story of the poor man, why did he refuse to take his father's inheritance?",
+          questionMy: "Dalam kisah orang miskin itu, mengapakah dia enggan mengambil harta pusaka bapanya?",
+          reference: "Page 21: Story of Integrity",
+          choices: [
+            { textEn: "Because his father gained that money through violence", textMy: "Kerana bapanya memperoleh wang tersebut melalui keganasan" },
+            { textEn: "Because he hated the physical currency of his hometown", textMy: "Kerana dia tidak suka mata wang fizikal tempat lahirnya" },
+            { textEn: "Because he wanted to remain popular as a beggar", textMy: "Kerana dia mahu mengekalkan populariti sebagai pengemis" },
+            { textEn: "Because the rabbis had outlawed inheritance laws", textMy: "Kerana para rabi telah mengharamkan undang-undang warisan" }
+          ],
+          correctIdx: 0,
+          explanation: "He chose moral integrity, refusing money earned through violent means even though he was poor."
+        },
+        {
+          id: 208,
+          questionEn: "Why did Heaven answer the rain prayers of the simple pious man?",
+          questionMy: "Mengapakah Langit memakbulkan doa minta hujan daripada lelaki soleh yang ringkas itu?",
+          reference: "Page 29: Simple Piety",
+          choices: [
+            { textEn: "Because he lived honestly, never deceived, and did humble, ordinary deeds", textMy: "Kerana dia hidup jujur, tidak pernah menipu, dan melakukan amalan biasa yang rendah hati" },
+            { textEn: "Because he performed mystical magic tricks in public", textMy: "Kerana dia melakukan pertunjukan silap mata mistik di khalayak ramai" },
+            { textEn: "Because he was extremely wealthy and paid the rabbis", textMy: "Kerana dia sangat kaya dan membayar rabi" },
+            { textEn: "Because he screamed his prayers louder than anyone else", textMy: "Kerana dia menjerit doanya lebih kuat daripada orang lain" }
+          ],
+          correctIdx: 0,
+          explanation: "The secret power was in quiet goodness: treating borrowed things with care and acting with complete honesty."
+        },
+        {
+          id: 209,
+          questionEn: "According to Rabbi Eleazar, what is the best path a person should follow, and the worst path to avoid?",
+          questionMy: "Menurut Rabi Eleazar, apakah jalan terbaik yang patut diikuti oleh seseorang, dan jalan terburuk yang perlu dielakkan?",
+          reference: "Page 37: Story of Rabbi Yohanan",
+          choices: [
+            { textEn: "Best: Good will; Worst: Bad will", textMy: "Terbaik: Niat/Kemahuan baik; Terburuk: Niat/Kemahuan buruk" },
+            { textEn: "Best: A generous friend; Worst: A poor gardener", textMy: "Terbaik: Rakan yang pemurah; Terburuk: Tukang kebun yang miskin" },
+            { textEn: "Best: Accumulating gold; Worst: Asking questions", textMy: "Terbaik: Mengumpul emas; Terburuk: Banyak bertanya" },
+            { textEn: "Best: Living in the city; Worst: Farming olive trees", textMy: "Terbaik: Tinggal di bandar; Terburuk: Menanam pokok zaitun" }
+          ],
+          correctIdx: 0,
+          explanation: "Rabbi Eleazar identified 'good will' as the best path, and 'bad will' as the worst path."
+        },
+        {
+          id: 210,
+          questionEn: "Why did Rabbi Yohanan prefer Rabbi Eleazar's answer over other wise students' answers?",
+          questionMy: "Mengapakah Rabi Yohanan lebih menyukai jawapan Rabi Eleazar berbanding jawapan pelajar bijak yang lain?",
+          reference: "Page 37 & 39: Encompassing Goodwill",
+          choices: [
+            { textEn: "Because good will includes all other virtues, while bad will leads to every vice", textMy: "Kerana niat/kemahuan baik merangkumi semua kebajikan lain, manakala niat buruk membawa kepada setiap keburukan" },
+            { textEn: "Because Rabbi Eleazar was his favorite eldest nephew", textMy: "Kerana Rabi Eleazar adalah anak saudara sulung kesayangannya" },
+            { textEn: "Because it was the shortest answer in Hebrew spelling", textMy: "Kerana ia adalah jawapan terpendek dalam ejaan Ibrani" },
+            { textEn: "Because the other students gave incorrect historical data", textMy: "Kerana pelajar lain memberikan data sejarah yang salah" }
+          ],
+          correctIdx: 0,
+          explanation: "A heart full of good will naturally produces all other virtues; bad will shapes the path toward evil."
+        }
+      ],
+
+      // BOOK 3: Personal Virtue
+      3: [
+        {
+          id: 301,
+          questionEn: "What is highlighted as one of the highest personal virtues that kept the defeated people of Israel alive?",
+          questionMy: "Apakah yang disorot sebagai salah satu kebajikan peribadi tertinggi yang mengekalkan kelangsungan hidup umat Israel?",
+          reference: "Page 3: Highest Personal Virtue",
+          choices: [
+            { textEn: "Hope (not giving in to despair)", textMy: "Harapan (tidak menyerah kalah kepada keputusasaan)" },
+            { textEn: "Physical cleanliness of the home only", textMy: "Kebersihan fizikal rumah sahaja" },
+            { textEn: "Accumulation of botanical seedlings", textMy: "Pengumpulan benih botani" },
+            { textEn: "Absolute silent isolation", textMy: "Pengasingan sunyi mutlak" }
+          ],
+          correctIdx: 0,
+          explanation: "Hope is a highest personal virtue. It meant not giving in to despair even when broken-hearted."
+        },
+        {
+          id: 302,
+          questionEn: "How are personal virtues metaphorically arranged in Judaism according to Mr. Eli?",
+          questionMy: "Bagaimanakah kebajikan peribadi disusun secara metafora dalam agama Yahudi mengikut Mr. Eli?",
+          reference: "Page 7: Steps of Virtues",
+          choices: [
+            { textEn: "Like steps or rungs on a ladder leading upward", textMy: "Seperti langkah-langkah atau anak tangga pada sebuah tangga yang menghala ke atas" },
+            { textEn: "Like individual leaves blowing randomly in the wind", textMy: "Seperti daun individu yang ditiup angin secara rawak" },
+            { textEn: "Like circles of water in a garden well", textMy: "Seperti bulatan air di dalam perigi taman" },
+            { textEn: "Like a wall of bricks blocking the path", textMy: "Seperti dinding bata yang menghalang laluan" }
+          ],
+          correctIdx: 0,
+          explanation: "Personal virtues are like steps on a ladder, where each rung takes you higher and leads to the next."
+        },
+        {
+          id: 303,
+          questionEn: "What is the very first step on the ladder of virtues that leads to cleanliness?",
+          questionMy: "Apakah langkah pertama dalam tangga kebajikan yang membawa kepada kebersihan?",
+          reference: "Page 11: Promptness",
+          choices: [
+            { textEn: "Promptness (Zeal/Alacrity)", textMy: "Kecergasan / Kesegeraan (Promptness)" },
+            { textEn: "Absolute financial wealth", textMy: "Kekayaan kewangan yang mutlak" },
+            { textEn: "Physical silence", textMy: "Kesunyian fizikal" },
+            { textEn: "Reciting prayers publicly", textMy: "Membaca doa secara terbuka" }
+          ],
+          correctIdx: 0,
+          explanation: "The sages of old recited: 'Promptness leads to cleanliness, cleanliness to purity...'"
+        },
+        {
+          id: 304,
+          questionEn: "In the ladder sequence, cleanliness leads directly to purity. What does purity lead to?",
+          questionMy: "Dalam urutan tangga kebajikan, kebersihan membawa terus kepada kesucian. Kesucian membawa kepada:",
+          reference: "Page 12: Ladder Progression",
+          choices: [
+            { textEn: "Holiness (Keddushah)", textMy: "Kekudusan / Kesucian yang tinggi (Holiness)" },
+            { textEn: "Physical garden design", textMy: "Reka bentuk taman fizikal" },
+            { textEn: "Accumulation of golden coins", textMy: "Pengumpulan syiling emas" },
+            { textEn: "Political authority", textMy: "Kuasa politik" }
+          ],
+          correctIdx: 0,
+          explanation: "The ladder progresses: cleanliness leads to purity, and purity leads directly to holiness."
+        },
+        {
+          id: 305,
+          questionEn: "According to Israel's sages, what does the quality of humility lead to?",
+          questionMy: "Mengikut para bijak pandai Israel, kualiti kerendahan hati (humility) membawa kepada:",
+          reference: "Page 12: Humility Leads To",
+          choices: [
+            { textEn: "Fear of sin", textMy: "Takut kepada dosa" },
+            { textEn: "Physical pride and self-praise", textMy: "Kebanggaan fizikal dan memuji diri" },
+            { textEn: "Total loss of memory", textMy: "Kehilangan ingatan sepenuhnya" },
+            { textEn: "A desire to rule over other kingdoms", textMy: "Keinginan untuk memerintah kerajaan lain" }
+          ],
+          correctIdx: 0,
+          explanation: "The steps of the sages state: 'holiness leads to humility, and humility leads to fear of sin.'"
+        },
+        {
+          id: 306,
+          questionEn: "What does the 'fear of sin' lead to directly on the ladder of virtues?",
+          questionMy: "Apakah yang dibawa secara langsung oleh 'takut kepada dosa' dalam tangga kebajikan?",
+          reference: "Page 13: Fear of Sin Progression",
+          choices: [
+            { textEn: "True piety", textMy: "Kesolehan yang sejati (true piety)" },
+            { textEn: "The desire for legal arguments", textMy: "Keinginan untuk perdebatan undang-undang" },
+            { textEn: "Wealth and property", textMy: "Kekayaan dan harta benda" },
+            { textEn: "Rejection of the covenant", textMy: "Penolakan terhadap perjanjian suci" }
+          ],
+          correctIdx: 0,
+          explanation: "Fear of sin leads directly to true piety, lifting the soul closer toward holiness."
+        },
+        {
+          id: 307,
+          questionEn: "What comes directly after 'the Holy Spirit' on the spiritual ladder?",
+          questionMy: "Apakah yang datang sejurus selepas 'Roh Kudus' (Holy Spirit) dalam tangga kerohanian?",
+          reference: "Page 13: Holy Spirit Step",
+          choices: [
+            { textEn: "The resurrection of the dead", textMy: "Kebangkitan orang mati" },
+            { textEn: "The building of physical stone paths", textMy: "Pembinaan laluan batu fizikal" },
+            { textEn: "The creation of new water wells", textMy: "Penciptaan telaga air baru" },
+            { textEn: "The start of farming weeds", textMy: "Permulaan penanaman rumpai" }
+          ],
+          correctIdx: 0,
+          explanation: "The text outlines: 'True piety leads to the Holy Spirit, and the Holy Spirit leads to the resurrection of the dead.'"
+        },
+        {
+          id: 308,
+          questionEn: "What is the final ultimate event that follows the resurrection of the dead on the ladder?",
+          questionMy: "Apakah peristiwa terakhir yang menyusuli kebangkitan orang mati dalam tangga itu?",
+          reference: "Page 13: The Coming of Elijah",
+          choices: [
+            { textEn: "The coming of Elijah the Prophet", textMy: "Kedatangan Nabi Elia (Elijah the Prophet)" },
+            { textEn: "The complete destruction of Eden", textMy: "Kemusnahan lengkap taman Eden" },
+            { textEn: "The expansion of physical commercial markets", textMy: "Perkembangan pasaran komersial fizikal" },
+            { textEn: "The appointment of new human kings", textMy: "Pelantikan raja-raja manusia yang baru" }
+          ],
+          correctIdx: 0,
+          explanation: "The ladder concludes: 'and the resurrection leads to the coming of Elijah the Prophet.'"
+        },
+        {
+          id: 309,
+          questionEn: "Which verse in Leviticus represents the central guide for personal attitude and loving others?",
+          questionMy: "Ayat manakah dalam Imamat yang mewakili panduan utama untuk sikap peribadi dan menyayangi orang lain?",
+          reference: "Page 15 & 19: Leviticus 19:18",
+          choices: [
+            { textEn: "Leviticus 19:18: 'You shall love your neighbor as yourself'", textMy: "Imamat 19:18: 'Kasihilah sesamamu manusia seperti dirimu sendiri'" },
+            { textEn: "Leviticus 11:45: 'Be holy because I am holy'", textMy: "Imamat 11:45: 'Kuduslah kamu kerana Aku kudus'" },
+            { textEn: "Exodus 20:12: 'Honor your father and mother'", textMy: "Keluaran 20:12: 'Hormatilah bapa dan ibumu'" },
+            { textEn: "Genesis 1:1: 'In the beginning God created'", textMy: "Kejadian 1:1: 'Pada mulanya Tuhan mencipta'" }
+          ],
+          correctIdx: 0,
+          explanation: "The central commandment guiding the clean heart is Leviticus 19:18: 'You shall love your neighbor as yourself.'"
+        },
+        {
+          id: 310,
+          questionEn: "According to Mr. Eli, what makes outward cleanliness (like washing hands) mean little?",
+          questionMy: "Menurut Mr. Eli, apakah yang menyebabkan kebersihan luaran (seperti mencuci tangan) kurang bermakna?",
+          reference: "Page 19: Clean Heart",
+          choices: [
+            { textEn: "If the heart inside is not clean as well", textMy: "Sekiranya hati di dalam tidak bersih juga" },
+            { textEn: "If the physical water is slightly muddy", textMy: "Sekiranya air fizikal sedikit berlumpur" },
+            { textEn: "If the gardener forgot to bring his spade", textMy: "Sekiranya tukang kebun terlupa membawa penyodoknya" },
+            { textEn: "If the weather turns extremely rainy", textMy: "Sekiranya cuaca menjadi sangat hujan" }
+          ],
+          correctIdx: 0,
+          explanation: "Outward cleanliness is a reminder, but it is of no use if our hearts hold resentment or hatred."
+        }
+      ],
+
+      // BOOK 4: Good and Bad
+      4: [
+        {
+          id: 401,
+          questionEn: "In Judaism, from where does good character primarily develop?",
+          questionMy: "Dalam agama Yahudi, dari manakah watak yang baik berkembang pada mulanya?",
+          reference: "Page 5 & 11: Source of Good Character",
+          choices: [
+            { textEn: "From study and practice of the Torah and its commandments", textMy: "Daripada pembelajaran dan amalan kitab Torah serta perintah-perintahnya" },
+            { textEn: "From random accidental human behavior", textMy: "Daripada tingkah laku manusia yang berlaku secara rawak" },
+            { textEn: "From military battle techniques only", textMy: "Daripada teknik pertempuran ketenteraan sahaja" },
+            { textEn: "From gathering large baskets of botanical seeds", textMy: "Daripada mengumpul bakul besar benih botani" }
+          ],
+          correctIdx: 0,
+          explanation: "Good character is like good seeds; in Judaism, it must be nurtured using the 613 commandments of the Torah."
+        },
+        {
+          id: 402,
+          questionEn: "How many total commandments (Mitzvot) were given to Moses on Mount Sinai?",
+          questionMy: "Berapakah jumlah keseluruhan perintah (Mitzvot) yang diberikan kepada Nabi Musa di Gunung Sinai?",
+          reference: "Page 11: 613 Commandments",
+          choices: [
+            { textEn: "613 commandments", textMy: "613 perintah" },
+            { textEn: "365 commandments", textMy: "365 perintah" },
+            { textEn: "248 commandments", textMy: "248 perintah" },
+            { textEn: "10 commandments only", textMy: "10 perintah sahaja" }
+          ],
+          correctIdx: 0,
+          explanation: "The sages taught that Moses was given 613 commandments to guide the people of Israel."
+        },
+        {
+          id: 403,
+          questionEn: "What do the 365 negative commandments represent?",
+          questionMy: "Apakah yang diwakili oleh 365 perintah negatif?",
+          reference: "Page 13: 365 Days of Year",
+          choices: [
+            { textEn: "Things not to do, matching the number of days in a year", textMy: "Perkara yang dilarang/tidak boleh dilakukan, menyamai bilangan hari dalam setahun" },
+            { textEn: "Commands given only to priests and rabbis", textMy: "Perintah yang diberikan kepada paderi dan rabi sahaja" },
+            { textEn: "The number of stars visible in the night sky", textMy: "Bilangan bintang yang kelihatan di langit malam" },
+            { textEn: "The parts of the physical human skeleton", textMy: "Bahagian-bahagian rangka fizikal manusia" }
+          ],
+          correctIdx: 0,
+          explanation: "There are 365 negative ('what not to do') commandments, representing the days in a calendar year."
+        },
+        {
+          id: 404,
+          questionEn: "What do the 248 positive commandments symbolize?",
+          questionMy: "Apakah simbolik di sebalik 248 perintah positif?",
+          reference: "Page 13: Parts of Human Body",
+          choices: [
+            { textEn: "Things to do, corresponding to the parts of the human body", textMy: "Perkara yang wajib/perlu dilakukan, berpadanan dengan anggota tubuh manusia" },
+            { textEn: "The historical years spent in Egypt's slavery", textMy: "Tahun sejarah yang dihabiskan dalam perhambaan Mesir" },
+            { textEn: "The physical olive tree branches in Mr. Eli's town", textMy: "Dahan pokok zaitun fizikal di bandar Mr. Eli" },
+            { textEn: "The average number of seeds in a healthy watermelon", textMy: "Purata jumlah biji dalam buah tembikai yang sihat" }
+          ],
+          correctIdx: 0,
+          explanation: "There are 248 positive ('what to do') commandments, corresponding to the parts of the human body."
+        },
+        {
+          id: 405,
+          questionEn: "Who first reduced the 613 commandments down to eleven core principles?",
+          questionMy: "Siapakah yang pertama sekali mengurangkan 613 perintah kepada sebelas prinsip utama?",
+          reference: "Page 17: Reduction by David",
+          choices: [
+            { textEn: "King David", textMy: "Raja Daud (King David)" },
+            { textEn: "Prophet Isaiah", textMy: "Nabi Yesaya (Isaiah)" },
+            { textEn: "Prophet Micah", textMy: "Nabi Mikha (Micah)" },
+            { textEn: "Prophet Habakkuk", textMy: "Nabi Habakuk (Habakkuk)" }
+          ],
+          correctIdx: 0,
+          explanation: "The text says: 'David came and reduced them to eleven; Isaiah reduced them to six...'"
+        },
+        {
+          id: 406,
+          questionEn: "Prophet Micah reduced the commandments to three: do justice, love mercy, and:",
+          questionMy: "Nabi Mikha mengurangkan perintah kepada tiga: lakukan keadilan, cintai belas kasihan, dan:",
+          reference: "Page 17: Micah's Three",
+          choices: [
+            { textEn: "Walk humbly with God", textMy: "Berjalan dengan rendah hati bersama Tuhan" },
+            { textEn: "Build stone paths in Israel", textMy: "Membina jalan batu di Israel" },
+            { textEn: "Reject all physical currency", textMy: "Menolak semua mata wang fizikal" },
+            { textEn: "Wash your hands twice a day", textMy: "Mbasuh tangan dua kali sehari" }
+          ],
+          correctIdx: 0,
+          explanation: "Micah's beautiful summary is: 'To do justice, to love mercy, and to walk humbly with God.'"
+        },
+        {
+          id: 407,
+          questionEn: "Which prophet summarized the entire Torah commandments into a single phrase: 'Seek Me and live'?",
+          questionMy: "Nabi manakah yang meringkaskan seluruh perintah Torah kepada satu frasa: 'Carilah Aku dan hiduplah'?",
+          reference: "Page 19: Amos's One",
+          choices: [
+            { textEn: "Amos", textMy: "Nabi Amos" },
+            { textEn: "David", textMy: "Raja Daud" },
+            { textEn: "Isaiah", textMy: "Nabi Yesaya" },
+            { textEn: "Habakkuk", textMy: "Nabi Habakuk" }
+          ],
+          correctIdx: 0,
+          explanation: "Prophet Amos reduced the commandments to one single focus: 'Seek Me and live.'"
+        },
+        {
+          id: 408,
+          questionEn: "What three sins represent the 'cardinal sins' in Judaism?",
+          questionMy: "Apakah tiga dosa besar yang mewakili 'dosa utama' (cardinal sins) dalam agama Yahudi?",
+          reference: "Page 25: Cardinal Sins",
+          choices: [
+            { textEn: "Idolatry, fornication, and murder", textMy: "Penyembahan berhala, perzinaan, dan pembunuhan" },
+            { textEn: "Gossip, pride, and slow working", textMy: "Mengumpat, kesombongan, dan bekerja dengan lambat" },
+            { textEn: "Farming weeds, cutting trees, and hiding seeds", textMy: "Menanam rumpai, menebang pokok, dan menyembunyikan benih" },
+            { textEn: "Forgetting lunch, breaking paths, and washing hands", textMy: "Terlupa makan tengah hari, merosakkan laluan, dan membasuh tangan" }
+          ],
+          correctIdx: 0,
+          explanation: "The three cardinal sins are idolatry (worshiping false gods), fornication, and murder."
+        },
+        {
+          id: 409,
+          questionEn: "Which bad character trait is called 'most dangerous because it feels small but poisons hearts'?",
+          questionMy: "Sifat watak buruk manakah yang dipanggil 'paling berbahaya kerana ia terasa kecil tetapi meracuni hati'?",
+          reference: "Page 25: The Danger of Gossip",
+          choices: [
+            { textEn: "Gossip (Lashon Hara)", textMy: "Mengumpat / Gosip (Lashon Hara)" },
+            { textEn: "Constructing cracked paths", textMy: "Membina jalan yang retak" },
+            { textEn: "Physical pride in front of students", textMy: "Kesombongan fizikal di hadapan pelajar" },
+            { textEn: "Planting incorrect seeds in spring", textMy: "Menanam benih yang salah pada musim bunga" }
+          ],
+          correctIdx: 0,
+          explanation: "Gossip is extremely dangerous because it is easy to do, yet it wounds deeper than weapons and divides communities."
+        },
+        {
+          id: 410,
+          questionEn: "Why is the rejection of the Torah unforgivable, whereas the three cardinal sins are forgivable?",
+          questionMy: "Mengapakah penolakan terhadap kitab Torah tidak boleh dimaafkan, sedangkan tiga dosa besar boleh dimaafkan?",
+          reference: "Page 27: Rejection of Torah",
+          choices: [
+            { textEn: "Because the Torah is the guide to knowing God; rejecting it is the root of all other sin", textMy: "Kerana kitab Torah adalah panduan untuk mengenali Tuhan; menolaknya adalah punca kepada semua dosa lain" },
+            { textEn: "Because the physical book is extremely expensive to print", textMy: "Kerana buku fizikal tersebut sangat mahal untuk dicetak" },
+            { textEn: "Because the prophets had already passed away", textMy: "Kerana para nabi telah meninggal dunia lama dahulu" },
+            { textEn: "Because the rabbis declared it without giving any reason", textMy: "Kerana para rabi mengisytiharkannya begitu sahaja tanpa sebab" }
+          ],
+          correctIdx: 0,
+          explanation: "The Torah is our light and guide to right and wrong. Rejecting it cuts off the path of knowing God completely."
+        }
+      ]
+    };
+
+    // Global App State Variables
+    let currentBookId = null;
+    let currentQuestions = [];
+    let currentQuestionIdx = 0;
+    let scoreStars = 0;
+    let answeredCorrectlyOnFirstTry = true;
+    
+    // In-memory Leaderboard Database (retained for session)
+    let leaderboard = [
+      { name: "LILI", book: "Book 1", score: 10 },
+      { name: "ADAM", book: "Book 2", score: 9 },
+      { name: "SITI", book: "Book 3", score: 8 },
+      { name: "JOHAN", book: "Book 4", score: 9 }
+    ];
+
+    // INITIALIZATION & VIEW MANAGEMENT
+    window.onload = function() {
+      // Initialize sound framework safely
+      soundEngine.init();
+      renderLeaderboardTable();
+      // Explicitly secure the initial default menu state
+      showScreen('screen-menu');
+    };
+
+    function startQuiz(bookId) {
+      soundEngine.playClick();
+      currentBookId = bookId;
+      
+      // Clone and Shuffle the 10 questions for this book
+      const originalQs = questionsDatabase[bookId];
+      currentQuestions = JSON.parse(JSON.stringify(originalQs)); // Deep clone
+      shuffleArray(currentQuestions); // Shuffles question order
+      
+      currentQuestionIdx = 0;
+      scoreStars = 0;
+      
+      // Update UI Header details
+      const bookTitles = {
+        1: "Book 1: Human Nature & Purpose of Life",
+        2: "Book 2: The Social Virtues (Sedaqah)",
+        3: "Book 3: Personal Virtue & Ladder",
+        4: "Book 4: Good & Bad Character (Torah)"
+      };
+      document.getElementById('quiz-book-tag').innerText = bookTitles[bookId];
+      
+      // Show screen-quiz and hide others
+      showScreen('screen-quiz');
+      document.getElementById('btn-back').classList.remove('hidden'); // Show back button
+      
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answeredCorrectlyOnFirstTry = true;
+      const q = currentQuestions[currentQuestionIdx];
+      
+      // Update progress panel
+      document.getElementById('quiz-question-number').innerText = `Question ${currentQuestionIdx + 1} of 10`;
+      const progressPercent = ((currentQuestionIdx + 1) / 10) * 100;
+      document.getElementById('quiz-progress').style.width = `${progressPercent}%`;
+      document.getElementById('quiz-score-stars').innerText = `${scoreStars} / 10 Stars`;
+      
+      // Update texts
+      document.getElementById('quiz-reference-text').innerText = q.reference;
+      document.getElementById('question-en').innerText = q.questionEn;
+      document.getElementById('question-my').innerText = q.questionMy;
+      
+      // Setup options with random positions
+      const container = document.getElementById('options-container');
+      container.innerHTML = ""; // Clear
+      
+      // Save original indices mapping to verify answer correctly
+      let optionItems = q.choices.map((choice, idx) => {
+        return {
+          textEn: choice.textEn,
+          textMy: choice.textMy,
+          originalIdx: idx
+        };
+      });
+      
+      // Shuffle choices representation
+      shuffleArray(optionItems);
+      
+      // Render cute kid-style option buttons
+      const colors = [
+        "from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 border-green-300",
+        "from-sky-50 to-sky-100 hover:from-sky-100 hover:to-sky-200 border-sky-300",
+        "from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 border-amber-300",
+        "from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 border-purple-300"
+      ];
+      
+      optionItems.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectOption(item.originalIdx, btn);
+        btn.className = `w-full text-left bg-gradient-to-r ${colors[i % colors.length]} border-4 rounded-2xl p-4 md:p-5 transition-all duration-150 transform hover:-translate-y-0.5 active:translate-y-0 shadow-sm hover:shadow-md flex items-start space-x-3`;
+        
+        // Dynamic kids badge A, B, C, D
+        const letter = String.fromCharCode(65 + i); // A, B, C, D
+        btn.innerHTML = `
+          <span class="bg-slate-800 text-white font-kids text-lg w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">${letter}</span>
+          <div class="space-y-1">
+            <p class="text-base md:text-lg font-bold text-slate-800 leading-snug">${item.textEn}</p>
+            <p class="text-xs md:text-sm text-slate-500 font-semibold italic leading-snug">${item.textMy}</p>
+          </div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOption(originalIdx, btnElement) {
+      const q = currentQuestions[currentQuestionIdx];
+      
+      if (originalIdx === q.correctIdx) {
+        // Correct Answer! Play secure sound and ignite visual elements
+        try {
+          soundEngine.playCorrect();
+        } catch(e) {
+          console.warn("Audio Context blocked:", e);
+        }
+        
+        try {
+          triggerFireworks();
+        } catch(e) {
+          console.warn("Canvas graphic error:", e);
+        }
+        
+        if (answeredCorrectlyOnFirstTry) {
+          scoreStars++;
+        }
+        
+        // Show correct answer modal overlay
+        document.getElementById('correct-hint').innerText = q.explanation;
+        document.getElementById('modal-correct').classList.remove('hidden');
+      } else {
+        // Wrong Answer! Play secure sound and reveal tip overlay
+        try {
+          soundEngine.playIncorrect();
+        } catch(e) {
+          console.warn("Audio Context blocked:", e);
+        }
+        
+        answeredCorrectlyOnFirstTry = false;
+        
+        // Show wrong answer modal overlay with custom hint from text
+        document.getElementById('wrong-explanation').innerText = q.explanation;
+        document.getElementById('modal-wrong').classList.remove('hidden');
+        
+        // Visually disable wrong option clicked
+        btnElement.classList.add('opacity-40');
+        btnElement.classList.add('border-rose-300');
+        btnElement.disabled = true;
+      }
+    }
+
+    function closeWrongModal() {
+      try {
+        soundEngine.playClick();
+      } catch (err) {
+        console.warn("Click sound failed in modal close:", err);
+      }
+      const modal = document.getElementById('modal-wrong');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function nextQuestion() {
+      try {
+        soundEngine.playClick();
+      } catch (err) {
+        console.warn("Click sound failed in next question:", err);
+      }
+      const modal = document.getElementById('modal-correct');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+      
+      if (currentQuestionIdx < 9) {
+        currentQuestionIdx++;
+        loadQuestion();
+      } else {
+        // Quiz completed successfully!
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      soundEngine.playVictory();
+      
+      // Set victory screen displays
+      document.getElementById('victory-score-ratio').innerText = `${scoreStars} / 10 Stars`;
+      
+      // Custom encouraging comments
+      let comment = "";
+      if (scoreStars === 10) {
+        comment = "PERFECT Score! 🌟 Mr. Eli is incredibly proud of your wise garden choices!";
+      } else if (scoreStars >= 7) {
+        comment = "Great job! You have gained massive Zekhut (merit) and built a beautiful garden path!";
+      } else {
+        comment = "Well tried! Every small step helps us climb up the ladder of virtues. Try again!";
+      }
+      document.getElementById('victory-comment').innerText = comment;
+      
+      // Hide input success message
+      document.getElementById('victory-save-status').classList.add('hidden');
+      document.getElementById('player-name').value = ""; // Clear input
+      
+      showScreen('screen-victory');
+    }
+
+    function restartActiveQuiz() {
+      startQuiz(currentBookId);
+    }
+
+    function backToMenu() {
+      try {
+        soundEngine.playClick();
+      } catch (err) {
+        console.warn("Click sound failed in menu navigation:", err);
+      }
+      showScreen('screen-menu');
+      const btnBack = document.getElementById('btn-back');
+      if (btnBack) {
+        btnBack.classList.add('hidden');
+      }
+    }
+
+    function submitScore() {
+      const nameInput = document.getElementById('player-name').value.trim();
+      if (!nameInput) {
+        alert("Please enter your name first!");
+        return;
+      }
+      try {
+        soundEngine.playClick();
+      } catch(err){}
+      
+      const bookNames = {
+        1: "Book 1",
+        2: "Book 2",
+        3: "Book 3",
+        4: "Book 4"
+      };
+      
+      leaderboard.push({
+        name: nameInput.toUpperCase(),
+        book: bookNames[currentBookId] || "Judaism",
+        score: scoreStars
+      });
+      
+      // Sort leaderboard score descending
+      leaderboard.sort((a, b) => b.score - a.score);
+      
+      document.getElementById('victory-save-status').classList.remove('hidden');
+      
+      setTimeout(() => {
+        showLeaderboardView();
+      }, 1000);
+    }
+
+    function showLeaderboardView() {
+      try {
+        soundEngine.playClick();
+      } catch (err) {}
+      renderLeaderboardTable();
+      showScreen('screen-leaderboard');
+      document.getElementById('btn-back').classList.remove('hidden');
+    }
+
+    function renderLeaderboardTable() {
+      const tbody = document.getElementById('leaderboard-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      
+      // Display top 8 helpers
+      const displayData = leaderboard.slice(0, 8);
+      
+      displayData.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        
+        // Set ranking colors
+        let rankBadge = `${idx + 1}`;
+        if (idx === 0) rankBadge = "🥇 1st";
+        if (idx === 1) rankBadge = "🥈 2nd";
+        if (idx === 2) rankBadge = "🥉 3rd";
+        
+        tr.className = idx % 2 === 0 ? "bg-white" : "bg-violet-50/50";
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-bold text-violet-700">${rankBadge}</td>
+          <td class="px-4 py-3 font-extrabold uppercase">${row.name}</td>
+          <td class="px-4 py-3 font-semibold text-slate-500">${row.book}</td>
+          <td class="px-4 py-3 text-right font-black text-amber-600">⭐ ${row.score} / 10</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearLeaderboard() {
+      try {
+        soundEngine.playClick();
+      } catch (err) {}
+      leaderboard = [];
+      renderLeaderboardTable();
+    }
+
+    // UTILITY HELPER METHODS
+    function showScreen(screenId) {
+      // Hide all screens safely using native programmatic classes (works offline or online)
+      const screens = ['screen-menu', 'screen-quiz', 'screen-victory', 'screen-leaderboard'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      
+      const activeEl = document.getElementById(screenId);
+      if (activeEl) {
+        activeEl.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Fisher-Yates array shuffle algorithm
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+  </script>
+
+  <!-- FIREWORKS CELEBRATION CANVAS EFFECT -->
+  <script>
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let particles = [];
+    let animationFrameId = null;
+
+    // Handle viewport resize correctly for responsiveness
+    function resizeCanvas() {
+      if (!canvas) return;
+      // Fixed fallback sizing directly to window width to bypass all offline CSS calculation bugs
+      canvas.width = window.innerWidth || 800;
+      canvas.height = window.innerHeight || 600;
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = Number(x) || 0;
+        this.y = Number(y) || 0;
+        this.color = color || '#ffeb3b';
+        this.radius = Math.random() * 3 + 2;
+        this.velocity = {
+          x: (Math.random() - 0.5) * 8,
+          y: (Math.random() - 0.5) * 8
+        };
+        this.alpha = 1;
+        this.decay = Math.random() * 0.015 + 0.015;
+      }
+
+      draw() {
+        if (!ctx) return;
+        // Strict safety boundary check to prevent rendering NaNs that lock Opera/Chrome canvas
+        if (isNaN(this.x) || isNaN(this.y) || isNaN(this.radius) || this.alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      update() {
+        this.velocity.y += 0.05; // Gravity pull
+        this.x += this.velocity.x;
+        this.y += this.velocity.y;
+        this.alpha -= this.decay;
+        this.draw();
+      }
+    }
+
+    function triggerFireworks() {
+      if (!canvas || !ctx) return;
+      resizeCanvas();
+      particles = [];
+      const colors = ['#4caf50', '#ffeb3b', '#2196f3', '#e91e63', '#ff9800', '#9c27b0'];
+      
+      // Calculate starting positions using window boundaries to prevent division-by-zero NaN errors
+      const currentWidth = canvas.width || window.innerWidth || 800;
+      const currentHeight = canvas.height || window.innerHeight || 600;
+      
+      // Generate bursts in random locations
+      for (let burst = 0; burst < 3; burst++) {
+        const startX = currentWidth * 0.2 + Math.random() * (currentWidth * 0.6);
+        const startY = currentHeight * 0.2 + Math.random() * (currentHeight * 0.4);
+        const burstColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        for (let i = 0; i < 40; i++) {
+          particles.push(new Particle(startX, startY, burstColor));
+        }
+      }
+
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      animateFireworks();
+    }
+
+    function animateFireworks() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      particles = particles.filter(p => p.alpha > 0);
+      particles.forEach(p => p.update());
+
+      if (particles.length > 0) {
+        animationFrameId = requestAnimationFrame(animateFireworks);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+  </script>
+
+</body>
+</html>

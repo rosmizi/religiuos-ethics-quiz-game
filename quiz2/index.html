@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Churchyard Adventure: Christian Quiz Game</title>
+  
+  <!-- Tailwind CSS for modern responsive designs -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome for beautiful kid-friendly icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts for premium playful typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Quicksand', 'Fredoka', sans-serif;
+      background: radial-gradient(circle, #f0f7ff 0%, #e0f2fe 100%);
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Custom high-quality animations */
+    @keyframes bounce-slow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .animate-bounce-slow {
+      animation: bounce-slow 3s infinite ease-in-out;
+    }
+
+    @keyframes pulse-gentle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .animate-pulse-gentle {
+      animation: pulse-gentle 2s infinite ease-in-out;
+    }
+
+    @keyframes rotate-sparkle {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.2); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .sparkle-effect {
+      animation: rotate-sparkle 4s infinite linear;
+    }
+
+    /* Ribbon entry pop up */
+    @keyframes pop-ribbon {
+      0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+      70% { transform: scale(1.1) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .ribbon-popup {
+      animation: pop-ribbon 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Card background patterns */
+    .kids-pattern-1 {
+      background-image: radial-gradient(#38bdf8 0.5px, transparent 0.5px), radial-gradient(#38bdf8 0.5px, #f0fdf4 0.5px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    /* Custom active styles for options */
+    .answer-card {
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .answer-card:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    /* Canvas overlay */
+    #celebration-canvas {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+  <!-- Celebration Canvas for Fireworks & Ribbons -->
+  <canvas id="celebration-canvas"></canvas>
+
+  <!-- BACKGROUND MUSIC / SYNTH CONTROLS PANEL (Sticky top left/right) -->
+  <header class="w-full bg-white/80 backdrop-blur-md border-b-4 border-sky-200 py-3 px-4 md:px-8 flex justify-between items-center z-40 sticky top-0">
+    <div class="flex items-center gap-3">
+      <div class="bg-amber-400 text-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg animate-bounce-slow">
+        <i class="fa-solid fa-church text-2xl"></i>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-black text-sky-900 tracking-wide">CHURCHYARD ADVENTURE</h1>
+        <p class="text-xs font-bold text-sky-600/90 italic -mt-1 hidden md:block">Kembara Kuiz Kristian Bersama Pak Cik Marcus & Elias</p>
+      </div>
+    </div>
+
+    <!-- Live Synth sound controllers for kids' excitement -->
+    <div class="flex items-center gap-2">
+      <!-- Music Toggle -->
+      <button onclick="toggleMusic()" id="btn-music" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-3 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 text-xs md:text-sm border-b-4 border-emerald-700 active:transform active:translate-y-1">
+        <i class="fa-solid fa-music"></i>
+        <span>MUSIC: OFF</span>
+      </button>
+      
+      <!-- Loud Volume Booster -->
+      <button onclick="toggleBooster()" id="btn-booster" class="bg-rose-500 hover:bg-rose-600 text-white font-black px-3 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 text-xs md:text-sm border-b-4 border-rose-700 active:transform active:translate-y-1">
+        <i class="fa-solid fa-volume-high"></i>
+        <span>BOOSTER: NORMAL</span>
+      </button>
+
+      <!-- Leaderboard Trigger -->
+      <button onclick="showLeaderboardScreen()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-black px-3 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 text-xs md:text-sm border-b-4 border-amber-600">
+        <i class="fa-solid fa-trophy"></i>
+        <span class="hidden md:inline">BOARD</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER WITH SCREENS -->
+  <main class="flex-grow flex items-center justify-center p-4 max-w-6xl w-full mx-auto my-4">
+    
+    <!-- SCREEN 1: LOGIN / USER ENTRY SCREEN -->
+    <div id="screen-login" class="w-full max-w-lg bg-white rounded-3xl border-8 border-sky-300 shadow-2xl p-6 md:p-8 text-center space-y-6 relative overflow-hidden">
+      <div class="absolute -top-10 -left-10 w-24 h-24 bg-yellow-200 rounded-full blur-xl opacity-60"></div>
+      <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-sky-200 rounded-full blur-xl opacity-60"></div>
+      
+      <div class="space-y-2">
+        <span class="bg-sky-100 text-sky-800 text-sm font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-sky-200">
+          🌟 KIDS EDUCATION GAME 🌟
+        </span>
+        <h2 class="text-3xl md:text-4xl font-black text-sky-950 pt-2 leading-tight">
+          HELLO ADVENTURER!
+        </h2>
+        <p class="text-sm md:text-base font-bold text-slate-500 italic">
+          Sila masukkan nama & pilih avatar kegemaran anda untuk mulakan kuiz!<br>
+          <span class="text-sky-600 font-extrabold">(Choose your adventurer name & avatar!)</span>
+        </p>
+      </div>
+
+      <!-- Avatar selection grid -->
+      <div class="space-y-2">
+        <label class="block text-sm font-black text-slate-700">PILIH AVATAR / SELECT AVATAR:</label>
+        <div class="grid grid-cols-6 gap-2 max-w-sm mx-auto" id="avatar-container">
+          <!-- Avatars injected via JS -->
+        </div>
+      </div>
+
+      <!-- User name input -->
+      <div class="space-y-2 text-left max-w-sm mx-auto">
+        <label for="player-name" class="block text-sm font-black text-slate-700">NAMA PEMAIN / PLAYER NAME:</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sky-500">
+            <i class="fa-solid fa-gamepad text-lg"></i>
+          </span>
+          <input type="text" id="player-name" class="w-full pl-10 pr-4 py-3 bg-slate-50 border-4 border-sky-200 focus:border-sky-400 focus:bg-white rounded-2xl font-bold outline-none text-slate-800 transition-all text-center tracking-wide" placeholder="E.g. Danish / Sarah" maxlength="15">
+        </div>
+      </div>
+
+      <!-- Start button -->
+      <button onclick="submitLogin()" class="w-full max-w-xs bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-black text-lg md:text-xl py-4 px-8 rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all border-b-8 border-yellow-600 tracking-wider">
+        LET'S PLAY! <i class="fa-solid fa-circle-play ml-1"></i>
+      </button>
+    </div>
+
+    <!-- SCREEN 2: LEVEL SELECTOR / SET DASHBOARD -->
+    <div id="screen-dashboard" class="w-full hidden space-y-8 animate-fade-in">
+      <div class="text-center space-y-2 max-w-xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-sky-950 tracking-wide">
+          SELECT QUIZ LEVEL
+        </h2>
+        <p class="text-lg md:text-xl text-sky-700 font-black italic">
+          Sila Pilih Satu Set Kuiz Berdasarkan Buku Untuk Bermula!
+        </p>
+        <p class="text-xs bg-sky-100 text-sky-800 font-bold px-3 py-1.5 rounded-full inline-block">
+          Pemain aktif / Active Player: <span id="dashboard-username" class="font-black text-rose-600">Adventurer</span>
+        </p>
+      </div>
+
+      <!-- 4 levels representation based on the 4 Books -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="levels-grid">
+        <!-- Rendered by JS with interactive indicators like highscore, stars etc -->
+      </div>
+    </div>
+
+    <!-- SCREEN 3: GAMEPLAY AREA -->
+    <div id="screen-game" class="w-full hidden space-y-6">
+      
+      <!-- Back, Score, Progress indicator bar -->
+      <div class="bg-white rounded-2xl border-4 border-sky-200 p-4 flex flex-wrap justify-between items-center gap-4 shadow-md">
+        <button onclick="confirmExitToMenu()" class="bg-slate-500 hover:bg-slate-600 text-white font-black px-4 py-2 rounded-xl shadow transition-all flex items-center gap-2 text-sm border-b-4 border-slate-700">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>MENU UTAMA / MAIN MENU</span>
+        </button>
+
+        <div class="flex items-center gap-4">
+          <!-- Score -->
+          <div class="bg-amber-100 border-2 border-amber-300 rounded-xl px-3 py-1 text-center">
+            <span class="block text-[10px] font-black text-amber-700">SCORE / SKOR</span>
+            <span id="current-score" class="text-lg font-black text-amber-900">0</span>
+          </div>
+          <!-- Streak -->
+          <div class="bg-rose-100 border-2 border-rose-300 rounded-xl px-3 py-1 text-center">
+            <span class="block text-[10px] font-black text-rose-700">STREAK 🔥</span>
+            <span id="current-streak" class="text-lg font-black text-rose-900">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level title and Interactive avatar encouragement -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        <!-- Left Sidebar: Character Guide & Progress -->
+        <div class="lg:col-span-1 space-y-4">
+          <!-- Guide avatar -->
+          <div class="bg-white rounded-3xl border-4 border-sky-200 p-4 shadow-md text-center space-y-3 flex lg:flex-col items-center justify-center gap-4 lg:gap-0 relative overflow-hidden">
+            <div class="text-5xl md:text-6xl animate-bounce-slow" id="guide-emoji">🧑‍🦳</div>
+            <div class="text-left lg:text-center space-y-1">
+              <h3 class="font-black text-sky-900 text-sm md:text-base" id="guide-name">Uncle Marcus</h3>
+              <p class="text-xs font-bold text-slate-500" id="guide-desc">Pembimbing Setia</p>
+              <!-- Bubble text -->
+              <div class="bg-sky-50 text-sky-900 font-extrabold text-[11px] p-2 rounded-xl mt-2 border border-sky-100 relative max-w-[200px] lg:max-w-none">
+                <span id="guide-bubble">"Keep going, my boy! God's love is endless!"</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stars / Progress indicators -->
+          <div class="bg-white rounded-3xl border-4 border-sky-200 p-4 shadow-md text-center space-y-2">
+            <h4 class="font-black text-sky-900 text-xs">SOALAN / PROGRESS</h4>
+            <div class="flex flex-wrap justify-center gap-1.5" id="progress-indicator-dots">
+              <!-- Dots injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Main Question and Answers -->
+        <div class="lg:col-span-3 space-y-6">
+          <!-- The Question Card -->
+          <div class="bg-white rounded-3xl border-8 border-sky-300 p-6 md:p-8 shadow-xl relative overflow-hidden kids-pattern-1">
+            <div class="absolute -top-3 right-6 bg-yellow-400 text-amber-950 text-xs font-black px-3 py-1 rounded-b-xl shadow border-x-2 border-b-2 border-yellow-500">
+              QUESTION <span id="current-question-num">1</span> OF 10
+            </div>
+            
+            <div class="space-y-4 pt-4">
+              <!-- Primary (English) - Large and Bold -->
+              <h3 id="question-text-en" class="text-2xl md:text-3xl font-extrabold text-sky-950 leading-snug">
+                Loading original English question here...
+              </h3>
+              <!-- Secondary (Malay) - Smaller and styled beautifully -->
+              <p id="question-text-ms" class="text-lg md:text-xl font-bold text-indigo-700 italic border-t border-indigo-100/50 pt-3">
+                Memuatkan terjemahan Bahasa Melayu di sini...
+              </p>
+            </div>
+          </div>
+
+          <!-- Answers Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="answers-grid">
+            <!-- 4 answer cards are loaded dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: LEVEL COMPLETION / RESULT SUMMARY -->
+    <div id="screen-result" class="w-full max-w-xl hidden bg-white rounded-3xl border-8 border-yellow-400 shadow-2xl p-6 md:p-8 text-center space-y-6 relative overflow-hidden animate-bounce-slow">
+      <div class="absolute -top-10 -left-10 w-24 h-24 bg-yellow-200 rounded-full blur-xl"></div>
+      
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl">🏆</div>
+        <h2 class="text-3xl md:text-4xl font-black text-sky-950">SET COMPLETED!</h2>
+        <p class="text-base md:text-lg font-bold text-slate-500 italic">Tahniah! Anda telah berjaya menamatkan set kuiz ini!</p>
+      </div>
+
+      <!-- Star rewards visual animation -->
+      <div class="flex justify-center gap-4 my-4" id="result-stars">
+        <!-- Rendered by JS dynamically (3 shining animated stars!) -->
+      </div>
+
+      <div class="bg-amber-50 rounded-2xl border-2 border-amber-200 p-4 max-w-sm mx-auto space-y-2">
+        <div class="flex justify-between items-center text-sm font-bold">
+          <span class="text-slate-600">Tahap / Level:</span>
+          <span id="result-level-name" class="font-black text-sky-900">Level Book</span>
+        </div>
+        <div class="flex justify-between items-center text-sm font-bold">
+          <span class="text-slate-600">Skor / Total Score:</span>
+          <span id="result-score" class="font-black text-rose-600 text-lg">0 / 100</span>
+        </div>
+        <div class="flex justify-between items-center text-sm font-bold">
+          <span class="text-slate-600">Ketepatan / Accuracy:</span>
+          <span id="result-accuracy" class="font-black text-emerald-600">0%</span>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex flex-col sm:flex-row justify-center gap-3">
+        <button onclick="goToDashboard()" class="bg-sky-500 hover:bg-sky-600 text-white font-black py-3 px-6 rounded-2xl shadow-md border-b-4 border-sky-700 transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>PILIH TAHAP / VIEW LEVELS</span>
+        </button>
+        <button onclick="restartCurrentLevel()" class="bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-black py-3 px-6 rounded-2xl shadow-md border-b-4 border-yellow-600 transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>MAIN LAGI / PLAY AGAIN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: LEADERBOARD SCREEN -->
+    <div id="screen-leaderboard" class="w-full max-w-xl hidden bg-white rounded-3xl border-8 border-sky-300 shadow-2xl p-6 md:p-8 text-center space-y-6 animate-fade-in">
+      <div class="space-y-1">
+        <div class="text-5xl">👑</div>
+        <h2 class="text-3xl font-black text-sky-950">HALL OF FAME</h2>
+        <p class="text-sm font-bold text-slate-500 italic">Pemain Terbaik Mingguan & Tempatan / Top Quiz Adventurers</p>
+      </div>
+
+      <!-- Leaderboard list -->
+      <div class="bg-slate-50 rounded-2xl border-4 border-sky-100 p-4 text-left max-h-[300px] overflow-y-auto space-y-2" id="leaderboard-list">
+        <!-- Injected via JS -->
+      </div>
+
+      <div class="flex justify-center gap-2">
+        <button onclick="clearLeaderboard()" class="bg-rose-500 hover:bg-rose-600 text-white font-black py-2 px-4 rounded-xl text-xs border-b-4 border-rose-700">
+          PADAM SEMUA / RESET
+        </button>
+        <button onclick="closeLeaderboard()" class="bg-sky-500 hover:bg-sky-600 text-white font-black py-2.5 px-6 rounded-xl text-sm border-b-4 border-sky-700 flex items-center gap-2 shadow">
+          <span>KEMBALI / GO BACK</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL POPUPS FOR REAL-TIME FEEDBACK (Kids Top Features in Malaysia) -->
+  
+  <!-- POPUP A: CORRECT ANSWER CELEBRATION (Ribbon & Stars) -->
+  <div id="popup-correct" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl border-8 border-emerald-400 p-6 md:p-8 text-center max-w-md w-full shadow-2xl space-y-6 ribbon-popup relative overflow-hidden">
+      <!-- Confetti details in cards -->
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 via-emerald-400 to-sky-400"></div>
+      
+      <!-- Big checkmark -->
+      <div class="w-20 h-20 bg-emerald-100 text-emerald-500 border-4 border-emerald-400 rounded-full flex items-center justify-center mx-auto text-4xl animate-bounce">
+        <i class="fa-solid fa-thumbs-up"></i>
+      </div>
+
+      <div class="space-y-1">
+        <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
+          SYABAS! / SPLENDID!
+        </span>
+        <h3 class="text-3xl font-black text-emerald-900 pt-1">CORRECT ANSWER!</h3>
+        <p class="text-sm font-bold text-slate-500 italic">Jawapan anda adalah tepat sekali!</p>
+      </div>
+
+      <!-- Fun facts explaining the book content matching kids design -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs md:text-sm font-bold text-emerald-950 text-left space-y-2">
+        <div class="flex items-center gap-2 text-emerald-800 text-sm">
+          <i class="fa-solid fa-lightbulb text-amber-500 animate-pulse"></i>
+          <span>INFO IMAN / FAITH INSIGHT:</span>
+        </div>
+        <p id="correct-info-text-en" class="font-extrabold text-sky-950"></p>
+        <p id="correct-info-text-ms" class="text-slate-600 italic border-t border-emerald-100 pt-1"></p>
+      </div>
+
+      <button onclick="nextQuestion()" class="w-full bg-emerald-400 hover:bg-emerald-500 text-emerald-950 font-black text-lg py-3 px-6 rounded-2xl shadow-lg border-b-6 border-emerald-600 transition-all flex items-center justify-center gap-2">
+        <span>TERUSKAN / NEXT QUESTION</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- POPUP B: WRONG ANSWER ("Cuba Lagi!" Retry modal) -->
+  <div id="popup-wrong" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl border-8 border-rose-400 p-6 md:p-8 text-center max-w-md w-full shadow-2xl space-y-6 ribbon-popup relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-red-400 via-rose-400 to-amber-400"></div>
+
+      <!-- Sad cloud face animation -->
+      <div class="text-6xl animate-bounce-slow">🥺</div>
+
+      <div class="space-y-1">
+        <span class="bg-rose-100 text-rose-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
+          CUBA LAGI! / TRY AGAIN!
+        </span>
+        <h3 class="text-2xl md:text-3xl font-black text-rose-900 pt-1">OOPS! WRONG ANSWER!</h3>
+        <p class="text-sm font-bold text-slate-500 italic">Sayangnya! Sila cuba semula atau skip.</p>
+      </div>
+
+      <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-xs md:text-sm font-bold text-rose-950 text-left">
+        <p class="text-slate-700">Setiap kesilapan adalah peluang yang baik untuk belajar! <span class="text-rose-700 font-extrabold">(Every mistake is a great chance to learn!)</span></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="closeWrongModal()" class="flex-1 bg-yellow-400 hover:bg-yellow-500 text-amber-950 font-black py-3 px-6 rounded-2xl shadow border-b-4 border-yellow-600 transition-all">
+          <i class="fa-solid fa-rotate-left mr-1"></i> CUBA LAGI! / RETRY
+        </button>
+        <button onclick="skipWrongQuestion()" class="flex-1 bg-slate-300 hover:bg-slate-400 text-slate-700 font-black py-3 px-6 rounded-2xl shadow border-b-4 border-slate-500 transition-all">
+          SKIP SOALAN <i class="fa-solid fa-chevron-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP C: EXIT CONFIRMATION MODAL (To replace restricted browser confirm dialog) -->
+  <div id="popup-exit-confirm" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl border-8 border-sky-300 p-6 md:p-8 text-center max-w-md w-full shadow-2xl space-y-6 ribbon-popup relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 via-indigo-400 to-slate-400"></div>
+
+      <div class="text-6xl animate-bounce-slow">⛵</div>
+
+      <div class="space-y-1">
+        <span class="bg-sky-100 text-sky-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
+          KEMBALI KE MENU? / GO TO MENU?
+        </span>
+        <h3 class="text-2xl md:text-3xl font-black text-sky-950 pt-1">EXIT GAMEPLAY?</h3>
+        <p class="text-sm font-bold text-slate-500 italic">Adakah anda pasti ingin kembali ke Menu Utama? Kemajuan anda untuk set ini tidak akan disimpan.</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button onclick="confirmExitToMenuAction()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-black py-3 px-6 rounded-2xl shadow border-b-4 border-rose-700 transition-all">
+          YA, KELUAR / YES, EXIT
+        </button>
+        <button onclick="closeExitConfirmModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 px-6 rounded-2xl shadow border-b-4 border-slate-400 transition-all">
+          BATAL / CANCEL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="w-full bg-slate-900 text-slate-400 text-center py-4 px-4 text-xs border-t-4 border-sky-400">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+      <p>&copy; 2026. Interactive Quiz Game by Mohd Rosmizi Abd Rahman (Dr. MRAR). All Rights Reserved.</p>
+      <p class="text-[10px] text-slate-500">Built for educational and personal use only. Enjoy learning Christianity values in dual language!</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    // -------------------------------------------------------------
+    // AUDIO SYNTHESIZER ENGINE (Web Audio API) - Powerful & Exciting
+    // -------------------------------------------------------------
+    let audioCtx = null;
+    let synthInterval = null;
+    let isMusicPlaying = false;
+    let isBoosterActive = false;
+    let tempo = 130; // Upbeat kids standard
+    let stepCount = 0;
+
+    // Simple Happy 4-bar Melody Chord Progression (C major, F major, G major, C major)
+    const melodyNotes = [
+      60, 64, 67, 72,  65, 69, 72, 77,
+      67, 71, 74, 79,  72, 76, 79, 84
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function toggleMusic() {
+      initAudio();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      
+      const btn = document.getElementById('btn-music');
+      if (isMusicPlaying) {
+        stopMusicLoop();
+        btn.innerHTML = '<i class="fa-solid fa-music"></i> <span>MUSIC: OFF</span>';
+        btn.className = btn.className.replace('bg-emerald-600', 'bg-emerald-500');
+      } else {
+        startMusicLoop();
+        btn.innerHTML = '<i class="fa-solid fa-music"></i> <span class="animate-pulse">MUSIC: ON 🎵</span>';
+        btn.className = btn.className.replace('bg-emerald-500', 'bg-emerald-600');
+        playClickSound();
+      }
+    }
+
+    function toggleBooster() {
+      initAudio();
+      isBoosterActive = !isBoosterActive;
+      const btn = document.getElementById('btn-booster');
+      if (isBoosterActive) {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>BOOSTER: LOUD 🔥</span>';
+        btn.className = btn.className.replace('bg-rose-500', 'bg-rose-600 shadow-rose-200');
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> <span>BOOSTER: NORMAL</span>';
+        btn.className = btn.className.replace('bg-rose-600 shadow-rose-200', 'bg-rose-500');
+      }
+      playClickSound();
+    }
+
+    // High quality synth note generator
+    function playSynthNote(freq, type = 'sine', duration = 0.2, volMultiplier = 0.1) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      
+      let baseVol = isBoosterActive ? 0.35 : volMultiplier;
+      gainNode.gain.setValueAtTime(baseVol, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function startMusicLoop() {
+      isMusicPlaying = true;
+      const intervalMs = (60 / tempo) * 1000 * 0.5; // Eighth notes
+      
+      synthInterval = setInterval(() => {
+        if (!isMusicPlaying) return;
+        
+        // 1. Play melody note
+        const noteIndex = stepCount % melodyNotes.length;
+        const midiNote = melodyNotes[noteIndex];
+        const freq = Math.pow(2, (midiNote - 69) / 12) * 440;
+        
+        // Fun arpeggiated synth wave
+        playSynthNote(freq, 'triangle', 0.25, 0.08);
+
+        // 2. Simple playful rhythmic bassline
+        if (stepCount % 4 === 0) {
+          const bassMidi = midiNote - 24; // 2 octaves down
+          const bassFreq = Math.pow(2, (bassMidi - 69) / 12) * 440;
+          playSynthNote(bassFreq, 'triangle', 0.4, 0.15);
+        }
+        
+        stepCount++;
+      }, intervalMs);
+    }
+
+    function stopMusicLoop() {
+      isMusicPlaying = false;
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+    }
+
+    // SOUND EFFECTS (Loud & Clear procedural generators)
+    function playClickSound() {
+      initAudio();
+      playSynthNote(600, 'sine', 0.1, 0.15);
+    }
+
+    function playCorrectSound() {
+      initAudio();
+      // Arpeggio C Major cord UP
+      const scale = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      scale.forEach((freq, index) => {
+        setTimeout(() => {
+          playSynthNote(freq, 'triangle', 0.45, 0.2);
+        }, index * 80);
+      });
+    }
+
+    function playWrongSound() {
+      initAudio();
+      // Downwards pitch sliding sweep
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.5);
+      
+      let baseVol = isBoosterActive ? 0.4 : 0.2;
+      gainNode.gain.setValueAtTime(baseVol, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+      
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.5);
+    }
+
+    function playVictoryChime() {
+      initAudio();
+      // Intense festive arpeggio cascade
+      const notes = [440, 554.37, 659.25, 880, 1109, 1318]; // A major happy cascade
+      notes.forEach((freq, index) => {
+        setTimeout(() => {
+          playSynthNote(freq, 'sine', 0.6, 0.2);
+        }, index * 60);
+      });
+    }
+
+    // -------------------------------------------------------------
+    // DATABASE: Comprehensive Quiz Bank based on the 4 Books
+    // -------------------------------------------------------------
+    const levels = [
+      {
+        id: 1,
+        titleEN: "Human Nature & Purpose of Life",
+        titleMS: "Sifat Manusia & Tujuan Hidup",
+        book: "Book 3.1",
+        color: "from-sky-400 to-indigo-500",
+        desc: "Learn about God's unconditional love and original human goodness.",
+        icon: "fa-heart",
+        avatar: "🕊️",
+        guideName: "Elias",
+        guideDesc: "Wise Elder / Lelaki Tua Bijaksana",
+        questions: [
+          {
+            id: 1,
+            qEN: "According to Christianity, long ago, what did some people think they needed to do to make God love them?",
+            qMS: "Menurut ajaran Kristian, dahulu kala, apakah yang sebahagian orang fikir mereka perlu lakukan untuk membuat Tuhan mengasihi mereka?",
+            infoEN: "People thought they needed to do great deeds, say special prayers, or follow rules perfectly to make God love them.",
+            infoMS: "Orang dahulu fikir mereka perlu melakukan perbuatan besar, berdoa doa khas, atau mematuhi peraturan dengan sempurna untuk membuat Tuhan mengasihi mereka.",
+            options: [
+              { textEN: "Do great deeds, say special prayers, or follow rules perfectly", textMS: "Melakukan perbuatan besar, berdoa doa khas, atau patuh semua peraturan dengan sempurna", correct: true },
+              { textEN: "Buy expensive gifts and present them in castles", textMS: "Membeli hadiah mahal dan mempersembahkannya di istana", correct: false },
+              { textEN: "Become famous warriors and conquer lands", textMS: "Menjadi pahlawan terkenal dan menakluk negara", correct: false },
+              { textEN: "Walk alone in the deep dark forests", textMS: "Berjalan bersendirian di dalam hutan gelap yang dalam", correct: false }
+            ]
+          },
+          {
+            id: 2,
+            qEN: "According to Christianity, what amazing truth do Christians believe about God's love?",
+            qMS: "Menurut ajaran Kristian, apakah kebenaran menakjubkan yang dipercayai oleh orang Kristian tentang kasih Tuhan?",
+            infoEN: "Christians believe God already loves us unconditionally, just as we are.",
+            infoMS: "Orang Kristian percaya Tuhan sudah pun mengasihi kita seadanya tanpa sebarang syarat.",
+            options: [
+              { textEN: "God already loves us unconditionally, just as we are", textMS: "Tuhan sudah mengasihi kita tanpa syarat, seadanya kita", correct: true },
+              { textEN: "We must earn His approval through daily achievements", textMS: "Kita mesti memenangi kasih-Nya melalui pencapaian harian", correct: false },
+              { textEN: "His love is only granted to people who are completely flawless", textMS: "Kasih-Nya hanya diberikan kepada manusia yang langsung tiada cela", correct: false },
+              { textEN: "God's love must be bought with precious golden treasures", textMS: "Kasih Tuhan mesti dibeli dengan harta karun emas yang berharga", correct: false }
+            ]
+          },
+          {
+            id: 3,
+            qEN: "From a Christian perspective, why do followers strive to live a good and moral life?",
+            qMS: "Dari perspektif Kristian, mengapakah para penganut berusaha untuk menjalani kehidupan yang baik dan berakhlak mulia?",
+            infoEN: "Good actions are done as a joyful response of gratitude and faith to God's love shown through Jesus.",
+            infoMS: "Amalan baik dilakukan sebagai tindak balas kesyukuran dan iman kepada kasih Tuhan yang ditunjukkan melalui Jesus.",
+            options: [
+              { textEN: "As a response of gratitude and faith to God's love", textMS: "Sebagai tindak balas kesyukuran dan iman kepada kasih Tuhan", correct: true },
+              { textEN: "To escape from punishments and rule parameters", textMS: "Untuk melarikan diri daripada hukuman dan denda peraturan", correct: false },
+              { textEN: "To show others in the village that they are superior", textMS: "Untuk menunjuk-nunjuk kepada orang kampung bahawa mereka lebih hebat", correct: false },
+              { textEN: "To gain massive physical power and build tall castles", textMS: "Untuk mengumpul kuasa fizikal gergasi dan membina istana yang tinggi", correct: false }
+            ]
+          },
+          {
+            id: 4,
+            qEN: "According to Christianity, through whom was God's incredible love shown most clearly?",
+            qMS: "Menurut ajaran Kristian, melalui siapakah kasih Tuhan yang luar biasa ditunjukkan dengan paling jelas?",
+            infoEN: "This unconditional love was shown clearly through Jesus Christ's life, death, and resurrection.",
+            infoMS: "Kasih tanpa syarat ini ditunjukkan dengan paling jelas melalui kehidupan, kematian, dan kebangkitan Jesus Kristus.",
+            options: [
+              { textEN: "Jesus Christ's life, death, and resurrection", textMS: "Kehidupan, kematian, dan kebangkitan Jesus Kristus", correct: true },
+              { textEN: "The ancient kings of distant golden empires", textMS: "Raja-raja kuno empayar emas yang jauh", correct: false },
+              { textEN: "Clever philosophers writing complex rulebooks", textMS: "Ahli falsafah bijak yang menulis buku peraturan rumit", correct: false },
+              { textEN: "Mighty warriors winning the great village battle", textMS: "Pahlawan perkasa yang memenangi pertempuran besar di kampung", correct: false }
+            ]
+          },
+          {
+            id: 5,
+            qEN: "According to Christianity, what is God's love compared to in the book?",
+            qMS: "Menurut ajaran Kristian, kasih Tuhan dibandingkan dengan apa di dalam buku ini?",
+            infoEN: "God's love is compared to a light that never goes out; always bright, warm, and constant.",
+            infoMS: "Kasih Tuhan dibandingkan dengan cahaya yang tidak pernah padam; sentiasa terang, hangat, dan malar.",
+            options: [
+              { textEN: "A light that never goes out; always bright, warm, and constant", textMS: "Cahaya yang tidak pernah padam; sentiasa terang, hangat, dan malar", correct: true },
+              { textEN: "A rapid wild river flowing with golden dust", textMS: "Sungai liar mengalir laju dengan debu emas", correct: false },
+              { textEN: "A fierce storm that makes the village dark and cold", textMS: "Ribut kencang yang membuatkan kampung menjadi gelap dan sejuk", correct: false },
+              { textEN: "A tall mountain wall that is impossible to climb", textMS: "Tembok gunung tinggi yang mustahil untuk dipanjat", correct: false }
+            ]
+          },
+          {
+            id: 6,
+            qEN: "According to Christianity, does God's love stop when people make mistakes?",
+            qMS: "Menurut ajaran Kristian, adakah kasih Tuhan terhenti apabila manusia melakukan kesilapan?",
+            infoEN: "No. His love is unconditional, not dependent on human perfection or flaws.",
+            infoMS: "Tidak. Kasih-Nya tidak bersyarat, tidak bergantung kepada kesempurnaan manusia.",
+            options: [
+              { textEN: "No, His love is unconditional and unchanging", textMS: "Tidak, kasih-Nya tidak bersyarat dan tidak berubah", correct: true },
+              { textEN: "Yes, He ceases His love immediately upon a mistake", textMS: "Ya, Dia berhenti mengasihi mereka serta-merta selepas satu kesilapan", correct: false },
+              { textEN: "Yes, until they pay a heavy fine to the churchyard", textMS: "Ya, sehinggalah mereka membayar denda berat di halaman gereja", correct: false },
+              { textEN: "Yes, because He only loves perfect angels", textMS: "Ya, kerana Dia hanya mengasihi malaikat-malaikat yang sempurna", correct: false }
+            ]
+          },
+          {
+            id: 7,
+            qEN: "According to Christianity, what entered the world to make human hearts 'a little darker'?",
+            qMS: "Menurut ajaran Kristian, apakah yang masuk ke dunia dan membuat hati manusia menjadi 'sedikit lebih gelap'?",
+            infoEN: "Sin, sometimes called Original Sin, entered the world and brought flaw to human hearts.",
+            infoMS: "Dosa, yang kadangkala dipanggil Dosa Warisan, masuk ke dunia dan menggelapkan hati manusia.",
+            options: [
+              { textEN: "Sin, which is sometimes called Original Sin", textMS: "Dosa, yang kadangkala dipanggil Dosa Warisan", correct: true },
+              { textEN: "Mysterious ghosts from ancient tales", textMS: "Hantu misteri daripada kisah-kisah dongeng purba", correct: false },
+              { textEN: "Severe rainy weather and cloud blockages", textMS: "Cuaca hujan lebat dan awan yang menghalang cahaya matahari", correct: false },
+              { textEN: "Fierce beasts roaming outside the village", textMS: "Binatang buas yang berkeliaran di luar kawasan kampung", correct: false }
+            ]
+          },
+          {
+            id: 8,
+            qEN: "According to Christianity, what does the term 'Incarnation' mean?",
+            qMS: "Menurut ajaran Kristian, apakah yang dimaksudkan dengan istilah 'Inkarnasi'?",
+            infoEN: "Incarnation means God became man, choosing to live close to us in Jesus.",
+            infoMS: "Inkarnasi bermakna Tuhan menjadi manusia, memilih untuk hidup dekat di antara kita melalui Jesus.",
+            options: [
+              { textEN: "God became a human being to live among us in Jesus", textMS: "Tuhan menjadi manusia untuk tinggal di antara kita dalam Jesus", correct: true },
+              { textEN: "Writing a holy book with gold letters", textMS: "Menulis kitab suci menggunakan huruf emas", correct: false },
+              { textEN: "Building a massive cathedral in a quiet city", textMS: "Membina katedral gergasi di dalam bandar yang sunyi", correct: false },
+              { textEN: "Floating high above the world on stars", textMS: "Terapung tinggi di atas dunia bersama bintang-bintang", correct: false }
+            ]
+          },
+          {
+            id: 9,
+            qEN: "According to Christianity, what does it mean to be 'redeemed'?",
+            qMS: "Menurut ajaran Kristian, apakah maksudnya seseorang itu 'ditebus'?",
+            infoEN: "Redeemed means being set free from sin and brought back to friendship with God through Jesus.",
+            infoMS: "Ditebus bermakna dibebaskan daripada dosa dan dikembalikan kepada persahabatan dengan Tuhan melalui Jesus.",
+            options: [
+              { textEN: "Set free from sin and brought back to friendship with God", textMS: "Dibebaskan daripada dosa dan dibawa kembali ke persahabatan dengan Tuhan", correct: true },
+              { textEN: "Earning physical medals of gold from the king", textMS: "Menerima pingat fizikal emas daripada raja", correct: false },
+              { textEN: "Trading your old toys for the best new ones", textMS: "Menukar mainan lama anda dengan mainan baru yang hebat", correct: false },
+              { textEN: "Climbing to the top of the mountain safely", textMS: "Memanjat ke puncak gunung yang paling tinggi dengan selamat", correct: false }
+            ]
+          },
+          {
+            id: 10,
+            qEN: "According to Christianity, what is the true source of salvation?",
+            qMS: "Menurut ajaran Kristian, apakah sumber sebenar keselamatan?",
+            infoEN: "Salvation is a gift of God's love and grace, made possible through Jesus, not earned by one's own efforts.",
+            infoMS: "Keselamatan adalah hadiah percuma daripada kasih dan rahmat Tuhan, yang dimungkinkan melalui Jesus, bukannya hasil usaha sendiri.",
+            options: [
+              { textEN: "Being saved by God's love and grace as a free gift through Jesus", textMS: "Diselamatkan oleh kasih dan rahmat Tuhan sebagai hadiah percuma melalui Jesus", correct: true },
+              { textEN: "Being the smartest child in school tests", textMS: "Menjadi murid paling bijak dalam peperiksaan sekolah", correct: false },
+              { textEN: "Creating the biggest business empire in the land", textMS: "Membina empayar perniagaan paling besar di negara ini", correct: false },
+              { textEN: "Doing more great works than anyone else", textMS: "Melakukan lebih banyak perbuatan hebat berbanding orang lain", correct: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        titleEN: "Social Virtues",
+        titleMS: "Sifat-Sifat Mulia Kemasyarakatan",
+        book: "Book 3.2",
+        color: "from-emerald-400 to-teal-500",
+        desc: "Discover how humility, service, and peace help us lift up those around us.",
+        icon: "fa-people-group",
+        avatar: "🧑‍🦳",
+        guideName: "Elias",
+        guideDesc: "Wise Christian Elder",
+        questions: [
+          {
+            id: 1,
+            qEN: "According to Christianity, what are social virtues?",
+            qMS: "Menurut ajaran Kristian, apakah yang dimaksudkan dengan sifat-sifat mulia kemasyarakatan?",
+            infoEN: "Social virtues are special qualities that help us live with love, respect, and kindness toward one another.",
+            infoMS: "Sifat mulia kemasyarakatan membantu kita hidup dengan kasih sayang, hormat, dan kemurahan hati sesama sendiri.",
+            options: [
+              { textEN: "Special qualities for living with love, respect, and kindness toward others", textMS: "Sifat khas untuk hidup dengan kasih, hormat, dan kebaikan sesama manusia", correct: true },
+              { textEN: "Rules for trading products in the market", textMS: "Peraturan bagi menjalankan perniagaan di pasar", correct: false },
+              { textEN: "Tricks to run extremely fast in village races", textMS: "Trik untuk berlari sangat laju di perlumbaan kampung", correct: false },
+              { textEN: "Riddles to find hidden treasures in the mountains", textMS: "Teka-teki untuk mencari harta karun di pergunungan", correct: false }
+            ]
+          },
+          {
+            id: 2,
+            qEN: "According to the story of Elias, what was this wise old Christian man known for?",
+            qMS: "Menurut kisah Elias, apakah yang menyebabkan lelaki tua Kristian yang bijaksana ini dikenali ramai?",
+            infoEN: "Elias was known not for wealth, but for his gentle heart and humble spirit.",
+            infoMS: "Elias tidak terkenal kerana kekayaan, tetapi kerana kelembutan hati dan kerendahan jiwanya.",
+            options: [
+              { textEN: "His gentle heart and humble spirit", textMS: "Hati yang lembut dan jiwa yang rendah diri", correct: true },
+              { textEN: "His grand castle and immense collection of gold coins", textMS: "Istana megahnya dan koleksi besar syiling emas", correct: false },
+              { textEN: "His strict laws and harsh punishments for children", textMS: "Undang-undang ketat dan hukuman keras untuk budak-budak", correct: false },
+              { textEN: "His magical power to control the weather", textMS: "Kuasa ajaibnya mengawal cuaca", correct: false }
+            ]
+          },
+          {
+            id: 3,
+            qEN: "According to Christianity, what is the most important virtue a follower should live by as taught by Elias?",
+            qMS: "Menurut ajaran Kristian, apakah sifat mulia paling penting yang perlu diamalkan oleh seseorang penganut seperti yang diajar oleh Elias?",
+            infoEN: "Elias taught that humility is the most vital foundation for love and faith to thrive.",
+            infoMS: "Elias mengajar bahawa kerendahan hati ialah asas paling penting untuk kasih dan iman berkembang.",
+            options: [
+              { textEN: "Humility", textMS: "Kerendahan hati", correct: true },
+              { textEN: "Pride and tall stance", textMS: "Kesombongan dan pendirian megah", correct: false },
+              { textEN: "Physical speed and agility", textMS: "Kelajuan dan ketangkasan fizikal", correct: false },
+              { textEN: "Accumulating gold and resources", textMS: "Mengumpul emas dan kekayaan", correct: false }
+            ]
+          },
+          {
+            id: 4,
+            qEN: "According to Christian teachings, complete the quote: 'Without humility, love cannot grow, and without love, ...'",
+            qMS: "Menurut ajaran Kristian, lengkapkan petikan hikmah: 'Tanpa kerendahan hati, kasih tidak boleh tumbuh, dan tanpa kasih, ...'",
+            infoEN: "Elias said: 'Without humility, love cannot grow, and without love, faith cannot live.'",
+            infoMS: "Elias berkata: 'Tanpa kerendahan hati, kasih tidak boleh tumbuh, dan tanpa kasih, iman tidak boleh hidup.'",
+            options: [
+              { textEN: "...faith cannot live.'", textMS: "...iman tidak boleh hidup.'", correct: true },
+              { textEN: "...the clouds will block the sun.'", textMS: "...awan akan menghalang matahari.'", correct: false },
+              { textEN: "...life becomes too easy.'", textMS: "...kehidupan akan menjadi terlalu mudah.'", correct: false },
+              { textEN: "...money is completely useless.'", textMS: "...wang tidak berguna lagi.'", correct: false }
+            ]
+          },
+          {
+            id: 5,
+            qEN: "According to Christianity, what did Elias explain about the nature of humility?",
+            qMS: "Menurut ajaran Kristian, apakah penerangan Elias mengenai sifat kerendahan hati?",
+            infoEN: "He explained that humility is not weakness, but a great spiritual strength.",
+            infoMS: "Beliau menerangkan bahawa kerendahan hati bukanlah kelemahan, tetapi satu kekuatan rohani yang hebat.",
+            options: [
+              { textEN: "It is not weakness, but a great spiritual strength", textMS: "Ia bukanlah kelemahan, tetapi kekuatan rohani yang hebat", correct: true },
+              { textEN: "It is a weakness that lets others take your coins", textMS: "Ia satu kelemahan yang membolehkan orang mengambil harta anda", correct: false },
+              { textEN: "It is a quality meant only for children", textMS: "Ia adalah satu sifat yang khas untuk kanak-kanak sahaja", correct: false },
+              { textEN: "It makes you lose confidence in front of the village", textMS: "Ia menyebabkan anda hilang keyakinan di hadapan penduduk kampung", correct: false }
+            ]
+          },
+          {
+            id: 6,
+            qEN: "According to Christianity, humility means choosing patience over anger and what over revenge?",
+            qMS: "Menurut ajaran Kristian, kerendahan hati bermaksud memilih kesabaran berbanding kemarahan dan memilih apa berbanding balas dendam?",
+            infoEN: "Humility guides us to choose patience instead of anger, and forgiveness over revenge.",
+            infoMS: "Kerendahan hati memandu kita untuk memilih kesabaran dan bukannya kemarahan, serta kemaafan berbanding dendam.",
+            options: [
+              { textEN: "Forgiveness", textMS: "Kemaafan / Pengampunan", correct: true },
+              { textEN: "Silence and isolation", textMS: "Kesunyian dan mengasingkan diri", correct: false },
+              { textEN: "Shouting out loud to express feelings", textMS: "Menjerit kuat untuk meluahkan perasaan", correct: false },
+              { textEN: "Complaining to the city ruler", textMS: "Mengadu kepada pemerintah bandar", correct: false }
+            ]
+          },
+          {
+            id: 7,
+            qEN: "According to Christian history, who preached: 'Life in this world is certainly the time of our humiliation'?",
+            qMS: "Menurut sejarah Kristian, siapakah yang berkhotbah: 'Kehidupan di dunia ini sememangnya masa kerendahan kita'?",
+            infoEN: "Augustine preached this in Sermon 206.1 to remind followers to stay humble on earth.",
+            infoMS: "Augustine berkhotbah sedemikian dalam Sermon 206.1 untuk mengingatkan pengikut agar kekal rendah hati di dunia.",
+            options: [
+              { textEN: "Augustine", textMS: "Augustine", correct: true },
+              { textEN: "St. Paul", textMS: "St. Paul", correct: false },
+              { textEN: "Uncle Marcus", textMS: "Pak Cik Marcus", correct: false },
+              { textEN: "Elias", textMS: "Elias", correct: false }
+            ]
+          },
+          {
+            id: 8,
+            qEN: "From a Christian perspective, what does a truly humble heart do before speaking?",
+            qMS: "Dari perspektif Kristian, apakah yang dilakukan oleh hati yang rendah hati sebelum berkata-kata?",
+            infoEN: "A truly humble heart listens before it speaks and happily seeks peace instead of praise.",
+            infoMS: "Hati yang rendah hati mendengar dahulu sebelum bercakap dan mencari kedamaian berbanding pujian.",
+            options: [
+              { textEN: "Listens before it speaks", textMS: "Mendengar sebelum berkata-kata", correct: true },
+              { textEN: "Boasts of its own great deeds and wealth", textMS: "Megah bercakap tentang perbuatan baiknya sendiri", correct: false },
+              { textEN: "Asks for a golden medal or certificate", textMS: "Meminta pingat emas atau sijil penghargaan", correct: false },
+              { textEN: "Shouts loudly to capture attention", textMS: "Menjerit dengan kuat untuk menarik perhatian", correct: false }
+            ]
+          },
+          {
+            id: 9,
+            qEN: "According to Christianity, complete the quote: 'The proud may stand tall for a time, but the humble...'",
+            qMS: "Menurut ajaran Kristian, lengkapkan petikan: 'Orang yang sombong mungkin berdiri tegak seketika, tetapi orang yang rendah diri...'",
+            infoEN: "The humble stand firm forever, rooted in goodness and grace.",
+            infoMS: "Orang yang rendah hati berdiri teguh selamanya, berakar dalam kebaikan dan rahmat.",
+            options: [
+              { textEN: "...stand firm forever, rooted in goodness and grace.'", textMS: "...berdiri teguh selamanya, berakar dalam kebaikan dan rahmat.'", correct: true },
+              { textEN: "...will get tired and run away.'", textMS: "...akan penat dan melarikan diri.'", correct: false },
+              { textEN: "...will eventually fall into a deep hole.'", textMS: "...lama-kelamaan akan jatuh ke dalam lubang.'", correct: false },
+              { textEN: "...must ask the king for support.'", textMS: "...perlu meminta bantuan daripada raja.'", correct: false }
+            ]
+          },
+          {
+            id: 10,
+            qEN: "According to Christianity, what does humility ask us to do apart from lowering ourselves?",
+            qMS: "Menurut ajaran Kristian, apakah yang dituntut oleh kerendahan hati selain daripada merendahkan diri sendiri?",
+            infoEN: "Humility was not only about lowering oneself, but about lifting others; helping the poor and sharing peace.",
+            infoMS: "Kerendahan hati bukan sekadar merendahkan diri, tetapi mengangkat orang lain; membantu orang miskin dan berkongsi damai.",
+            options: [
+              { textEN: "Lift others up, help the poor, and share peace", textMS: "Mengangkat orang lain, membantu orang miskin, dan berkongsi kedamaian", correct: true },
+              { textEN: "Collect more wooden toys than neighbors", textMS: "Mengumpul lebih banyak mainan kayu daripada jiran", correct: false },
+              { textEN: "Build massive stone walls around houses", textMS: "Membina tembok batu yang tinggi di sekeliling rumah", correct: false },
+              { textEN: "Travel only in expensive carriage rides", textMS: "Mengembara hanya dengan menaiki kereta kuda yang mahal", correct: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        titleEN: "Personal Virtue",
+        titleMS: "Sifat-Sifat Mulia Peribadi",
+        book: "Book 3.3",
+        color: "from-amber-400 to-orange-500",
+        desc: "Struggle against selfish desires with St. Paul's Fruits of the Spirit.",
+        icon: "fa-shield-halved",
+        avatar: "👦",
+        guideName: "Uncle Marcus",
+        guideDesc: "Wise Christian Teacher",
+        questions: [
+          {
+            id: 1,
+            qEN: "According to the story of Daniel, who sat in the quiet churchyard discussing personal virtues?",
+            qMS: "Menurut kisah Daniel, siapakah yang duduk bersama di halaman gereja yang tenang membincangkan sifat mulia peribadi?",
+            infoEN: "Daniel sat with his wise Christian teacher, Uncle Marcus, to learn about following Jesus.",
+            infoMS: "Daniel duduk bersama gurunya Pak Cik Marcus, untuk belajar mengikut Jesus.",
+            options: [
+              { textEN: "Daniel and his teacher Uncle Marcus", textMS: "Daniel dan gurunya Pak Cik Marcus", correct: true },
+              { textEN: "Elias and the young traveler", textMS: "Elias dan pengembara muda itu", correct: false },
+              { textEN: "Daniel and his little sister Sarah", textMS: "Daniel dan adik perempuannya Sarah", correct: false },
+              { textEN: "St. Paul and the village chief", textMS: "St. Paul dan ketua kampung", correct: false }
+            ]
+          },
+          {
+            id: 2,
+            qEN: "According to Christian theology in Sermon 205.1 by Augustine, the life of a follower carries both...",
+            qMS: "Menurut teologi Kristian dalam Sermon 205.1 oleh Augustine, kehidupan seseorang penganut membawa kedua-dua...",
+            infoEN: "Augustine teaches that the Christian life carries both pain and hope.",
+            infoMS: "Augustine mengajar bahawa kehidupan penganut membawa kesakitan dan juga harapan.",
+            options: [
+              { textEN: "pain and hope", textMS: "kesakitan dan harapan", correct: true },
+              { textEN: "gold and silver", textMS: "emas dan perak", correct: false },
+              { textEN: "rules and punishments", textMS: "peraturan dan hukuman", correct: false },
+              { textEN: "fame and massive fortunes", textMS: "kemasyhuran dan kekayaan besar", correct: false }
+            ]
+          },
+          {
+            id: 3,
+            qEN: "According to Christian teachings, why is the struggle against our selfish desires considered hopeful?",
+            qMS: "Menurut ajaran Kristian, mengapakah perjuangan menentang keinginan pentingkan diri dianggap membawa harapan?",
+            infoEN: "It is hopeful because that very struggle draws us closer to God.",
+            infoMS: "Ia membawa harapan kerana perjuangan itu sendiri mendekatkan kita kepada Tuhan.",
+            options: [
+              { textEN: "Because that very struggle draws us closer to God", textMS: "Kerana perjuangan itu sendiri mendekatkan kita kepada Tuhan", correct: true },
+              { textEN: "Because it makes us physically stronger than others", textMS: "Kerana ia menjadikan fizikal kita lebih kuat berbanding orang lain", correct: false },
+              { textEN: "Because the village chief will reward us with gold", textMS: "Kerana ketua kampung akan memberi kita ganjaran emas", correct: false },
+              { textEN: "Because we will never have to study again", textMS: "Kerana kita tidak perlu belajar lagi selepas itu", correct: false }
+            ]
+          },
+          {
+            id: 4,
+            qEN: "According to Christianity, how does facing pain or hardship help followers form their own cross?",
+            qMS: "Menurut ajaran Kristian, bagaimanakah menghadapi kesakitan atau kesukaran membantu penganut membentuk salib mereka sendiri?",
+            infoEN: "We let the death of selfishness bring us closer to God, forming our own spiritual cross.",
+            infoMS: "Kita membiarkan kematian sifat mementingkan diri mendekatkan kita kepada Tuhan, membentuk salib rohani kita.",
+            options: [
+              { textEN: "By letting the death of selfishness bring us closer to God", textMS: "Dengan membiarkan kematian sifat mementingkan diri mendekatkan kita kepada Tuhan", correct: true },
+              { textEN: "By building a physical wooden cross in the garden", textMS: "Dengan membina salib kayu fizikal di halaman rumah", correct: false },
+              { textEN: "By drawing crosses on school paper sheets", textMS: "Dengan melukis gambar salib di atas helaian kertas sekolah", correct: false },
+              { textEN: "By carrying heavy logs of wood across town", textMS: "Dengan memikul kayu balak yang berat merentasi bandar", correct: false }
+            ]
+          },
+          {
+            id: 5,
+            qEN: "According to Christianity, what heavy burdens did Uncle Marcus say pull us away from God?",
+            qMS: "Menurut ajaran Kristian, apakah beban berat yang dikatakan oleh Pak Cik Marcus boleh menarik kita menjauhi Tuhan?",
+            infoEN: "Things like being too proud, wanting too much, or getting angry often are heavy burdens that pull us away.",
+            infoMS: "Sifat seperti terlalu sombong, tamak mahu terlalu banyak, dan kerap marah adalah beban berat yang menjauhkan kita.",
+            options: [
+              { textEN: "Being too proud, wanting too much, and getting angry often", textMS: "Terlalu sombong, mahu terlalu banyak, dan kerap marah", correct: true },
+              { textEN: "Bags of heavy stones and sand collected at the shore", textMS: "Beg berisi batu berat dan pasir yang dikutip di pantai", correct: false },
+              { textEN: "School textbooks and written assignments", textMS: "Buku teks sekolah dan tugasan bertulis yang banyak", correct: false },
+              { textEN: "Iron chains and locked metal boxes", textMS: "Rantai besi dan peti logam berkunci", correct: false }
+            ]
+          },
+          {
+            id: 6,
+            qEN: "According to Christianity, when we let go of being selfish, what do we find?",
+            qMS: "Menurut ajaran Kristian, apabila kita melepaskan sifat mementingkan diri, apakah yang kita temui?",
+            infoEN: "We find the truer, kinder selves God always intended us to be.",
+            infoMS: "Kita menemui diri kita yang lebih benar dan baik seperti yang Tuhan rancangkan sejak awal.",
+            options: [
+              { textEN: "The truer, kinder selves God always intended us to be", textMS: "Diri kita yang lebih benar dan baik seperti yang Tuhan rancangkan", correct: true },
+              { textEN: "A hidden chest of golden keys in the churchyard", textMS: "Peti tersembunyi yang berisi kunci emas di halaman gereja", correct: false },
+              { textEN: "A magical map pointing to a treasure island", textMS: "Peta ajaib yang menunjukkan jalan ke pulau harta karun", correct: false },
+              { textEN: "Our lost old toys and books from childhood", textMS: "Mainan lama dan buku-buku kita yang hilang semasa kecil", correct: false }
+            ]
+          },
+          {
+            id: 7,
+            qEN: "According to the Bible, what are the Fruits of the Spirit taught by St. Paul?",
+            qMS: "Menurut Alkitab, apakah Buah-buah Roh yang diajar oleh St. Paul?",
+            infoEN: "The Fruits of the Spirit are love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control.",
+            infoMS: "Buah-buah Roh termasuk kasih, sukacita, damai, sabar, kemurahan, kebaikan, kesetiaan, kelemahlembutan, dan penguasaan diri.",
+            options: [
+              { textEN: "Love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control", textMS: "Kasih, sukacita, damai, sabar, murah hati, baik, setia, lemah lembut, dan kawal diri", correct: true },
+              { textEN: "Apples, grapes, sweet bananas, and wild strawberries", textMS: "Buah epal, anggur, pisang manis, dan strawberi liar", correct: false },
+              { textEN: "Gold medals, school certificates, and big trophy rewards", textMS: "Pingat emas, sijil sekolah, dan trofi ganjaran yang besar", correct: false },
+              { textEN: "Power, speed, heavy physical strength, and high jumping", textMS: "Kuasa, kelajuan, kekuatan fizikal, dan kebolehan melompat tinggi", correct: false }
+            ]
+          },
+          {
+            id: 8,
+            qEN: "According to Christianity, which three virtues are specifically about trusting God?",
+            qMS: "Menurut ajaran Kristian, tiga sifat mulia manakah yang khusus mengenai mempercayai Tuhan?",
+            infoEN: "Uncle Marcus explained that Faith, Hope, and Love are about trusting God completely.",
+            infoMS: "Pak Cik Marcus menerangkan bahawa Iman, Harapan, dan Kasih adalah tentang mempercayai Tuhan sepenuhnya.",
+            options: [
+              { textEN: "Faith, Hope, and Love", textMS: "Iman, Harapan, dan Kasih", correct: true },
+              { textEN: "Prudence, Justice, and Temperance", textMS: "Kebijaksanaan, Keadilan, dan Kesederhanaan", correct: false },
+              { textEN: "Strength, Speed, and Bravery", textMS: "Kekuatan, Kelajuan, dan Keberanian", correct: false },
+              { textEN: "Gold, Silver, and Bronze", textMS: "Emas, Perak, dan Gangsa", correct: false }
+            ]
+          },
+          {
+            id: 9,
+            qEN: "According to Christianity, which virtues help followers choose what is right, fair, balanced, and brave?",
+            qMS: "Menurut ajaran Kristian, sifat mulia manakah yang membantu penganut memilih apa yang betul, adil, seimbang, dan berani?",
+            infoEN: "Prudence, Justice, Temperance, and Fortitude guide our daily choices in accordance with God's will.",
+            infoMS: "Kebijaksanaan, Keadilan, Kesederhanaan, dan Ketabahan memandu pilihan harian kita mengikut kehendak Tuhan.",
+            options: [
+              { textEN: "Prudence, Justice, Temperance, and Fortitude", textMS: "Kebijaksanaan, Keadilan, Kesederhanaan, dan Ketabahan", correct: true },
+              { textEN: "Pride, Greed, Anger, and Envy", textMS: "Kesombongan, Ketamakan, Kemarahan, dan Sifat Cemburu", correct: false },
+              { textEN: "Fame, Richness, Beauty, and Speed", textMS: "Kemasyhuran, Kekayaan, Kecantikan, dan Kelajuan", correct: false },
+              { textEN: "Sleep, Play, Eat, and Run", textMS: "Tidur, Bermain, Makan, dan Berlari", correct: false }
+            ]
+          },
+          {
+            id: 10,
+            qEN: "According to Christian teachings, what do these beautiful virtues do to your heart?",
+            qMS: "Menurut ajaran Kristian, apakah yang dilakukan oleh sifat mulia ini kepada hati anda?",
+            infoEN: "These virtues shape your heart and help you bless the whole world with your goodness.",
+            infoMS: "Sifat-sifat mulia ini membentuk hati anda dan membantu anda memberkati seluruh dunia dengan kebaikan anda.",
+            options: [
+              { textEN: "Shape your heart and help you bless the whole world with goodness", textMS: "Membentuk hati anda dan membantu anda memberkati seluruh dunia dengan kebaikan", correct: true },
+              { textEN: "Make you grow extremely tall and physically fast", textMS: "Membuatkan anda tumbuh sangat tinggi dan berlari pantas", correct: false },
+              { textEN: "Give you magical wizard abilities to fly", textMS: "Memberi anda kebolehan sihir ahli sihir untuk terbang", correct: false },
+              { textEN: "Make you forget all your homework assignments", textMS: "Menyebabkan anda terlupa semua tugasan kerja rumah", correct: false }
+            ]
+          }
+        ]
+      },
+      {
+        id: 4,
+        titleEN: "Good and Bad",
+        titleMS: "Baik dan Buruk",
+        book: "Book 3.4",
+        color: "from-rose-400 to-pink-500",
+        desc: "Learn about the origin of sin and how sincerity keeps our hearts close to God.",
+        icon: "fa-scale-balanced",
+        avatar: "👦",
+        guideName: "Uncle Marcus",
+        guideDesc: "Wise Bible Reader / Pembaca Alkitab Bijak",
+        questions: [
+          {
+            id: 1,
+            qEN: "According to Christianity, where does true goodness come from?",
+            qMS: "Menurut ajaran Kristian, dari manakah datangnya kebaikan yang sebenar?",
+            infoEN: "True goodness comes from God Himself, found in His love, truth, and kindness.",
+            infoMS: "Kebaikan yang sebenar datang daripada Tuhan sendiri, ditemui dalam kasih, kebenaran, dan kebaikan-Nya.",
+            options: [
+              { textEN: "God Himself, found in His love, truth, and kindness", textMS: "Tuhan sendiri, ditemui dalam kasih, kebenaran, dan kebaikan-Nya", correct: true },
+              { textEN: "Having huge vaults of golden cash in the bank", textMS: "Mempunyai peti besi simpanan emas yang banyak di bank", correct: false },
+              { textEN: "Being louder than anyone else in discussions", textMS: "Menjadi orang yang paling kuat bersuara dalam perbincangan", correct: false },
+              { textEN: "Sitting quietly in the village garden all day", textMS: "Duduk diam di taman bunga kampung sepanjang hari", correct: false }
+            ]
+          },
+          {
+            id: 2,
+            qEN: "According to Christian creation theology, why did God create humans in His own image?",
+            qMS: "Menurut teologi penciptaan Kristian, mengapakah Tuhan menciptakan manusia mengikut rupa-Nya sendiri?",
+            infoEN: "God created us in His image so that we could reflect His goodness in the world.",
+            infoMS: "Tuhan menciptakan kita mengikut rupa-Nya supaya kita dapat mencerminkan kebaikan-Nya di dalam dunia.",
+            options: [
+              { textEN: "So that we could reflect His goodness in the world", textMS: "Supaya kita dapat mencerminkan kebaikan-Nya di dalam dunia", correct: true },
+              { textEN: "To build heavy machines and huge brick factories", textMS: "To build heavy machines and huge brick factories", correct: false },
+              { textEN: "To rule over other people with physical force", textMS: "Untuk memerintah orang lain dengan menggunakan kuasa fizikal", correct: false },
+              { textEN: "To paint beautiful pictures of the sky and stars", textMS: "Untuk melukis gambar-gambar indah tentang langit dan bintang", correct: false }
+            ]
+          },
+          {
+            id: 3,
+            qEN: "According to Christianity, what does the Gospel ask followers to do as much as they can?",
+            qMS: "Menurut ajaran Kristian, apakah yang diminta oleh Injil untuk dilakukan oleh penganut seboleh-bolehnya?",
+            infoEN: "The Gospel asks followers to live like God as much as they can, by doing good and avoiding evil.",
+            infoMS: "Injil meminta para penganut hidup seperti Tuhan seboleh mungkin, dengan melakukan amalan baik dan menjauhi kejahatan.",
+            options: [
+              { textEN: "Live like God by doing good deeds and avoiding evil", textMS: "Hidup seperti Tuhan dengan melakukan kebaikan dan menjauhi kejahatan", correct: true },
+              { textEN: "Run around the churchyard as fast as possible", textMS: "Berlari mengelilingi halaman gereja sepantas yang boleh", correct: false },
+              { textEN: "Collect as many wooden toys and tools as possible", textMS: "Mengumpul seberapa banyak mainan kayu dan alatan yang ada", correct: false },
+              { textEN: "Sleep all through the sunny day to avoid struggles", textMS: "Tidur sepanjang hari yang cerah untuk mengelakkan kesukaran", correct: false }
+            ]
+          },
+          {
+            id: 4,
+            qEN: "According to Christianity, how do followers reflect the holiness and goodness of God?",
+            qMS: "Menurut ajaran Kristian, bagaimanakah para penganut mencerminkan kekudusan dan kebaikan Tuhan?",
+            infoEN: "By keeping their thoughts, words, and deeds pure, and free from any evil.",
+            infoMS: "Dengan menjaga fikiran, perkataan, dan perbuatan mereka sentiasa suci serta bebas daripada kejahatan.",
+            options: [
+              { textEN: "Keeping thoughts, words, and deeds pure, free from evil", textMS: "Menjaga fikiran, perkataan, dan perbuatan sentiasa suci, bebas daripada kejahatan", correct: true },
+              { textEN: "Wearing clean white robes every single day", textMS: "Memakai jubah putih bersih setiap hari sepanjang tahun", correct: false },
+              { textEN: "Singing beautiful songs extremely loudly in the churchyard", textMS: "Menyanyikan lagu-lagu indah dengan sangat kuat di halaman gereja", correct: false },
+              { textEN: "Painting the stone walls of the quiet churchyard", textMS: "Mengecat dinding batu di halaman gereja yang tenang itu", correct: false }
+            ]
+          },
+          {
+            id: 5,
+            qEN: "According to Christianity, what acts come from turning away from God's goodness?",
+            qMS: "Menurut ajaran Kristian, perbuatan apakah yang terhasil apabila seseorang berpaling daripada kebaikan Tuhan?",
+            infoEN: "Anything that hurts, deceives, or destroys comes from turning away from His goodness.",
+            infoMS: "Apa sahaja yang menyakitkan, menipu, atau memusnahkan datang daripada berpaling daripada kebaikan-Nya.",
+            options: [
+              { textEN: "Anything that hurts, deceives, or destroys", textMS: "Apa sahaja yang menyakitkan, menipu, atau memusnahkan", correct: true },
+              { textEN: "Natural snow, wind, and stormy rain showers", textMS: "Salji semula jadi, angin kencang, dan air hujan lebat", correct: false },
+              { textEN: "Fascinating books and educational quiz questions", textMS: "Buku-buku yang menarik dan soalan kuiz pendidikan", correct: false },
+              { textEN: "Beautiful tall mountains and flowing deep rivers", textMS: "Gunung-ganang tinggi yang indah dan aliran sungai yang dalam", correct: false }
+            ]
+          },
+          {
+            id: 6,
+            qEN: "According to Christianity, where does evil come from?",
+            qMS: "Menurut ajaran Kristian, dari manakah datangnya kejahatan?",
+            infoEN: "Evil does not come from God, but from turning away from Him through selfishness and cruelty.",
+            infoMS: "Kejahatan bukan datang daripada Tuhan, tetapi daripada berpaling daripada-Nya melalui sifat mementingkan diri dan kekejaman.",
+            options: [
+              { textEN: "Turning away from God through selfishness and cruelty", textMS: "Berpaling daripada Tuhan melalui sifat mementingkan diri dan kekejaman", correct: true },
+              { textEN: "Fierce rainy storms and powerful thunderous lightning", textMS: "Ribut hujan yang kencang dan kilat guruh yang kuat", correct: false },
+              { textEN: "Deep dark stone caves hidden in the high mountains", textMS: "Gua batu gelap yang tersembunyi di dalam gunung tinggi", correct: false },
+              { textEN: "Wild animals roaming outside the village perimeter", textMS: "Haiwan liar yang berkeliaran di luar sempadan kampung", correct: false }
+            ]
+          },
+          {
+            id: 7,
+            qEN: "According to Christianity, what is 'insincerity', which is seen as a major weakness in character?",
+            qMS: "Menurut ajaran Kristian, apakah yang dimaksudkan dengan ketidakikhlasan yang dilihat sebagai kelemahan utama dalam peribadi?",
+            infoEN: "Insincerity means pretending to be good without truly meaning it in your heart.",
+            infoMS: "Ketidakikhlasan bermaksud berpura-pura baik tanpa niat yang jujur di dalam hati.",
+            options: [
+              { textEN: "Pretending to be good without truly meaning it in your heart", textMS: "Berpura-pura menjadi baik tanpa benar-benar berniat begitu dalam hati", correct: true },
+              { textEN: "Forgetting to read parts of the Bible on busy days", textMS: "Terlupa membaca sebahagian daripada Alkitab pada hari yang sibuk", correct: false },
+              { textEN: "Doing assigned tasks too slowly in the village", textMS: "Melakukan tugasan yang diberikan dengan lambat di dalam kampung", correct: false },
+              { textEN: "Choosing to avoid listening to excited music tracks", textMS: "Memilih untuk mengelak daripada mendengar trek muzik yang rancak", correct: false }
+            ]
+          },
+          {
+            id: 8,
+            qEN: "According to Christianity, what is the core meaning of 'sin' as explained by Uncle Marcus?",
+            qMS: "Menurut ajaran Kristian, apakah maksud utama dosa seperti yang diterangkan oleh Pak Cik Marcus?",
+            infoEN: "Sin is what separates us from God; it is being far from Him in our hearts.",
+            infoMS: "Dosa ialah apa yang memisahkan kita daripada Tuhan; menjauhkan hati kita daripada-Nya.",
+            options: [
+              { textEN: "What separates us from God and makes us far in our hearts", textMS: "Apa yang memisahkan kita daripada Tuhan dan menjauhkan hati kita", correct: true },
+              { textEN: "Making a small spelling mistake in a school exam", textMS: "Melakukan kesilapan ejaan yang kecil di dalam peperiksaan sekolah", correct: false },
+              { textEN: "Forgetting your close friend's birthday party", textMS: "Terlupa akan majlis sambutan hari lahir rakan baik anda", correct: false },
+              { textEN: "Getting a slightly lower grade on a math test paper", textMS: "Mendapat markah yang agak rendah dalam kertas ujian matematik", correct: false }
+            ]
+          },
+          {
+            id: 9,
+            qEN: "According to the Bible, when did sin first begin in human history?",
+            qMS: "Menurut Alkitab, bilakah dosa mula-mula berlaku dalam sejarah manusia?",
+            infoEN: "Sin began long ago when people first disobeyed God, as told in Genesis.",
+            infoMS: "Dosa bermula lama dahulu apabila manusia mula-mula ingkar kepada Tuhan, seperti yang diceritakan dalam kitab Kejadian (Genesis).",
+            options: [
+              { textEN: "Long ago when people first disobeyed God in Genesis", textMS: "Dahulu kala apabila manusia mula ingkar kepada Tuhan dalam Kejadian", correct: true },
+              { textEN: "After people built modern digital cities and networks", textMS: "Selepas manusia membina bandar digital moden dan rangkaian komputer", correct: false },
+              { textEN: "Exactly ten years ago during a village crisis", textMS: "Tepat sepuluh tahun yang lalu semasa krisis di kampung", correct: false },
+              { textEN: "Just last week when a traveler visited Elias", textMS: "Baru minggu lepas apabila seorang pengembara melawat Elias", correct: false }
+            ]
+          },
+          {
+            id: 10,
+            qEN: "According to Christianity, through what can people always find their way back to God?",
+            qMS: "Menurut ajaran Kristian, melalui apakah manusia sentiasa boleh mencari jalan pulang kepada Tuhan?",
+            infoEN: "Christianity teaches that through God's love and forgiveness, we can always find our way back.",
+            infoMS: "Ajaran Kristian mengajar bahawa melalui kasih dan kemaafan Tuhan, kita sentiasa boleh kembali kepada-Nya.",
+            options: [
+              { textEN: "God's love and forgiveness", textMS: "Kasih sayang dan kemaafan Tuhan", correct: true },
+              { textEN: "Building a massive wooden ladder to touch the sky", textMS: "Membina tangga kayu yang sangat besar untuk menyentuh langit", correct: false },
+              { textEN: "Flying in a high speed outer space rocket", textMS: "Terbang dengan menaiki roket angkasa lepas yang berkelajuan tinggi", correct: false },
+              { textEN: "Walking in a perfectly straight line for miles", textMS: "Berjalan dalam satu garisan lurus yang sempurna selama berbatu-batu", correct: false }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // -------------------------------------------------------------
+    // GAMEPLAY STATE ENGINE
+    // -------------------------------------------------------------
+    let currentPlayer = {
+      name: "Adventurer",
+      avatar: "🧒",
+      scores: { 1: 0, 2: 0, 3: 0, 4: 0 }
+    };
+
+    let activeLevel = null;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let isQuestionAnswered = false;
+    let shuffledOptions = [];
+    let levelHighScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+    const avatars = ["🧒", "👧", "🧑", "🦁", "🐑", "🕊️", "⛵", "⛪", "🌟", "📖", "🌳", "🍎"];
+    let selectedAvatar = "🧒";
+
+    // Initialize Page
+    window.onload = function() {
+      renderAvatars();
+      loadSavedData();
+      renderLevels();
+      
+      // Auto focus on name input
+      document.getElementById('player-name').focus();
+
+      // Start the dynamic canvas loop
+      setupCanvas();
+    };
+
+    function renderAvatars() {
+      const container = document.getElementById('avatar-container');
+      container.innerHTML = "";
+      avatars.forEach(av => {
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = `w-12 h-12 text-2xl flex items-center justify-center rounded-2xl border-4 transition-all hover:scale-110 active:scale-95 ${selectedAvatar === av ? 'border-yellow-400 bg-yellow-100' : 'border-slate-200 bg-slate-50'}`;
+        btn.innerText = av;
+        btn.onclick = () => {
+          selectedAvatar = av;
+          playClickSound();
+          renderAvatars();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function loadSavedData() {
+      const savedName = localStorage.getItem('christian_quiz_player_name');
+      const savedAvatar = localStorage.getItem('christian_quiz_player_avatar');
+      if (savedName) {
+        document.getElementById('player-name').value = savedName;
+      }
+      if (savedAvatar) {
+        selectedAvatar = savedAvatar;
+        renderAvatars();
+      }
+
+      const savedScores = localStorage.getItem('christian_quiz_high_scores');
+      if (savedScores) {
+        levelHighScores = JSON.parse(savedScores);
+      }
+    }
+
+    function submitLogin() {
+      const inputName = document.getElementById('player-name').value.trim();
+      if (!inputName) {
+        playWrongSound();
+        const inputField = document.getElementById('player-name');
+        inputField.classList.add('border-rose-400', 'animate-shake');
+        setTimeout(() => inputField.classList.remove('border-rose-400', 'animate-shake'), 1000);
+        return;
+      }
+
+      currentPlayer.name = inputName;
+      currentPlayer.avatar = selectedAvatar;
+
+      // Save to localStorage
+      localStorage.setItem('christian_quiz_player_name', inputName);
+      localStorage.setItem('christian_quiz_player_avatar', selectedAvatar);
+
+      playClickSound();
+      showDashboardScreen();
+    }
+
+    function showDashboardScreen() {
+      // Set active screen
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('screen-dashboard').classList.remove('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-leaderboard').classList.add('hidden');
+
+      document.getElementById('dashboard-username').innerText = `${currentPlayer.avatar} ${currentPlayer.name}`;
+      
+      // Re-render level cards to update highscore status
+      renderLevels();
+    }
+
+    function renderLevels() {
+      const grid = document.getElementById('levels-grid');
+      grid.innerHTML = "";
+
+      levels.forEach(lvl => {
+        const highScore = levelHighScores[lvl.id] || 0;
+        
+        // Stars calculation based on highscore
+        let starsHtml = "";
+        const maxStars = 3;
+        let earnedStars = 0;
+        if (highScore >= 100) earnedStars = 3;
+        else if (highScore >= 70) earnedStars = 2;
+        else if (highScore >= 40) earnedStars = 1;
+
+        for (let i = 1; i <= maxStars; i++) {
+          if (i <= earnedStars) {
+            starsHtml += `<i class="fa-solid fa-star text-yellow-400 text-lg drop-shadow"></i>`;
+          } else {
+            starsHtml += `<i class="fa-regular fa-star text-slate-300 text-lg"></i>`;
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl border-8 border-slate-200 hover:border-sky-300 p-6 shadow-xl flex flex-col justify-between gap-4 transition-all hover:scale-105 relative overflow-hidden kids-pattern-1`;
+        
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-start">
+              <span class="bg-gradient-to-r ${lvl.color} text-white font-black text-xs px-3 py-1 rounded-full uppercase tracking-wide">
+                ${lvl.book}
+              </span>
+              <div class="flex gap-1">
+                ${starsHtml}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="bg-yellow-100 text-yellow-600 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-inner shrink-0">
+                <i class="fa-solid ${lvl.icon}"></i>
+              </div>
+              <div>
+                <h3 class="text-xl font-black text-sky-950">${lvl.titleEN}</h3>
+                <p class="text-sm font-bold text-slate-600 italic -mt-1">${lvl.titleMS}</p>
+              </div>
+            </div>
+
+            <p class="text-xs font-bold text-slate-500 leading-relaxed">${lvl.desc}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4 flex justify-between items-center">
+            <div>
+              <span class="block text-[10px] font-black text-slate-400">HIGH SCORE / REKOD</span>
+              <span class="text-sm font-black text-slate-700">${highScore} / 100 PTS</span>
+            </div>
+            
+            <button onclick="startLevel(${lvl.id})" class="bg-gradient-to-r ${lvl.color} hover:opacity-90 text-white font-black px-6 py-2.5 rounded-2xl text-xs md:text-sm border-b-4 border-slate-900/20 shadow-md transition-all">
+              MULA / PLAY <i class="fa-solid fa-circle-play ml-1"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function startLevel(levelId) {
+      activeLevel = levels.find(l => l.id === levelId);
+      currentQuestionIndex = 0;
+      score = 0;
+      streak = 0;
+      isQuestionAnswered = false;
+
+      playClickSound();
+
+      // UI Switch
+      document.getElementById('screen-dashboard').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      // Update Guide details based on Book chosen
+      document.getElementById('guide-emoji').innerText = activeLevel.avatar;
+      document.getElementById('guide-name').innerText = activeLevel.guideName;
+      document.getElementById('guide-desc').innerText = activeLevel.guideDesc;
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      isQuestionAnswered = false;
+      const question = activeLevel.questions[currentQuestionIndex];
+
+      // Update question header text info
+      document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+      document.getElementById('current-score').innerText = score;
+      document.getElementById('current-streak').innerText = streak;
+
+      // Primary and secondary translation text
+      document.getElementById('question-text-en').innerText = question.qEN;
+      document.getElementById('question-text-ms').innerText = question.qMS;
+
+      // Populate interactive guide bubble dynamically with advice
+      const bubbleAdviceList = [
+        "Read carefully! / Baca dengan teliti!",
+        "Trust God's endless love! / Percayalah pada kasih Tuhan!",
+        "Virtues protect our hearts! / Sifat mulia menjaga hati kita!",
+        "Sincerity brings pure joy! / Keikhlasan membawa kegembiraan!",
+        "I believe in you! / Pak Cik percaya anda boleh!"
+      ];
+      document.getElementById('guide-bubble').innerText = bubbleAdviceList[currentQuestionIndex % bubbleAdviceList.length];
+
+      // Shuffle options to ensure position changes dynamically every time
+      shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+
+      // Render answers cards
+      const answersGrid = document.getElementById('answers-grid');
+      answersGrid.innerHTML = "";
+
+      shuffledOptions.forEach((opt, idx) => {
+        const optionLetter = String.fromCharCode(65 + idx); // A, B, C, D
+        
+        const card = document.createElement('button');
+        card.type = "button";
+        card.className = "answer-card w-full text-left bg-white border-4 border-sky-100 hover:border-sky-300 p-4 rounded-3xl shadow-md flex items-center gap-3 active:transform active:scale-95 transition-all";
+        
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-800 font-black flex items-center justify-center shrink-0">
+            ${optionLetter}
+          </div>
+          <div class="space-y-1">
+            <span class="block text-sm md:text-base font-extrabold text-sky-950">${opt.textEN}</span>
+            <span class="block text-xs md:text-sm font-semibold text-slate-500 italic">${opt.textMS}</span>
+          </div>
+        `;
+
+        card.onclick = () => selectOption(opt, card);
+        answersGrid.appendChild(card);
+      });
+
+      // Render progress indicator dots
+      renderProgressDots();
+    }
+
+    function renderProgressDots() {
+      const container = document.getElementById('progress-indicator-dots');
+      container.innerHTML = "";
+
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement('div');
+        dot.className = "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border-2 ";
+        
+        if (i < currentQuestionIndex) {
+          dot.className += "bg-emerald-400 border-emerald-600 text-white";
+          dot.innerHTML = "✓";
+        } else if (i === currentQuestionIndex) {
+          dot.className += "bg-sky-400 border-sky-600 text-white animate-pulse";
+          dot.innerHTML = i + 1;
+        } else {
+          dot.className += "bg-slate-50 border-slate-300 text-slate-400";
+          dot.innerHTML = i + 1;
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function selectOption(option, selectedCardElement) {
+      if (isQuestionAnswered) return;
+      isQuestionAnswered = true;
+
+      if (option.correct) {
+        // Correct answer logic
+        score += 10;
+        streak += 1;
+        playCorrectSound();
+        triggerConfetti(150); // Launch canvas fireworks particles
+
+        // Display correct answer modal celebration with factual info from book
+        const question = activeLevel.questions[currentQuestionIndex];
+        document.getElementById('correct-info-text-en').innerText = question.infoEN;
+        document.getElementById('correct-info-text-ms').innerText = question.infoMS;
+        
+        document.getElementById('popup-correct').classList.remove('hidden');
+        document.getElementById('popup-correct').classList.add('flex');
+      } else {
+        // Wrong answer logic
+        streak = 0;
+        playWrongSound();
+
+        // Highlight selected element as red/wrong
+        selectedCardElement.classList.add('border-rose-400', 'bg-rose-50');
+
+        // Display WRONG modal / "Cuba Lagi!"
+        document.getElementById('popup-wrong').classList.remove('hidden');
+        document.getElementById('popup-wrong').classList.add('flex');
+      }
+    }
+
+    // Modal controls
+    function closeWrongModal() {
+      document.getElementById('popup-wrong').classList.add('hidden');
+      document.getElementById('popup-wrong').classList.remove('flex');
+      // Reset answered status to let them retry option selection
+      isQuestionAnswered = false;
+      playClickSound();
+    }
+
+    function skipWrongQuestion() {
+      // Bypass question, no score addition, proceed to next
+      document.getElementById('popup-wrong').classList.add('hidden');
+      document.getElementById('popup-wrong').classList.remove('flex');
+      playClickSound();
+      proceedToNext();
+    }
+
+    function nextQuestion() {
+      document.getElementById('popup-correct').classList.add('hidden');
+      document.getElementById('popup-correct').classList.remove('flex');
+      playClickSound();
+      proceedToNext();
+    }
+
+    function proceedToNext() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < 10) {
+        loadQuestion();
+      } else {
+        finishLevel();
+      }
+    }
+
+    function finishLevel() {
+      // Save High score
+      const previousHighScore = levelHighScores[activeLevel.id] || 0;
+      if (score > previousHighScore) {
+        levelHighScores[activeLevel.id] = score;
+        localStorage.setItem('christian_quiz_high_scores', JSON.stringify(levelHighScores));
+      }
+
+      // Add to leaderboards
+      saveToLeaderboard(currentPlayer.name, currentPlayer.avatar, activeLevel.titleEN, score);
+
+      // Play victory cascade audio
+      playVictoryChime();
+      triggerConfetti(350);
+
+      // Render Result Screen
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+
+      document.getElementById('result-level-name').innerText = activeLevel.titleEN;
+      document.getElementById('result-score').innerText = `${score} / 100 PTS`;
+      
+      const accuracy = (score / 100) * 100;
+      document.getElementById('result-accuracy').innerText = `${accuracy}%`;
+
+      // Render star ranking based on score achieved
+      const starContainer = document.getElementById('result-stars');
+      starContainer.innerHTML = "";
+      
+      let starsCount = 0;
+      if (score >= 100) starsCount = 3;
+      else if (score >= 70) starsCount = 2;
+      else if (score >= 40) starsCount = 1;
+
+      for (let i = 1; i <= 3; i++) {
+        const star = document.createElement('i');
+        if (i <= starsCount) {
+          star.className = "fa-solid fa-star text-5xl md:text-6xl text-yellow-400 drop-shadow-md animate-bounce";
+          star.style.animationDelay = `${i * 150}ms`;
+        } else {
+          star.className = "fa-regular fa-star text-5xl md:text-6xl text-slate-200 drop-shadow-sm";
+        }
+        starContainer.appendChild(star);
+      }
+    }
+
+    function restartCurrentLevel() {
+      document.getElementById('screen-result').classList.add('hidden');
+      startLevel(activeLevel.id);
+    }
+
+    function goToDashboard() {
+      document.getElementById('screen-result').classList.add('hidden');
+      showDashboardScreen();
+    }
+
+    // -------------------------------------------------------------
+    // CUSTOM CONFIRMATION EXIT MODAL (Replaces blocked window.confirm)
+    // -------------------------------------------------------------
+    function confirmExitToMenu() {
+      playClickSound();
+      // Show custom overlay popup safely inside iFrame
+      document.getElementById('popup-exit-confirm').classList.remove('hidden');
+      document.getElementById('popup-exit-confirm').classList.add('flex');
+    }
+
+    function closeExitConfirmModal() {
+      playClickSound();
+      document.getElementById('popup-exit-confirm').classList.add('hidden');
+      document.getElementById('popup-exit-confirm').classList.remove('flex');
+    }
+
+    function confirmExitToMenuAction() {
+      playClickSound();
+      document.getElementById('popup-exit-confirm').classList.add('hidden');
+      document.getElementById('popup-exit-confirm').classList.remove('flex');
+      showDashboardScreen();
+    }
+
+    // -------------------------------------------------------------
+    // LEADERBOARD LOGIC
+    // -------------------------------------------------------------
+    function saveToLeaderboard(name, avatar, levelTitle, finalScore) {
+      let scoresList = [];
+      const saved = localStorage.getItem('christian_quiz_leaderboard_data');
+      if (saved) {
+        scoresList = JSON.parse(saved);
+      }
+
+      scoresList.push({
+        name: name,
+        avatar: avatar,
+        level: levelTitle,
+        score: finalScore,
+        date: new Date().toLocaleDateString()
+      });
+
+      // Sort by score desc, limit to top 15
+      scoresList.sort((a, b) => b.score - a.score);
+      scoresList = scoresList.slice(0, 15);
+
+      localStorage.setItem('christian_quiz_leaderboard_data', JSON.stringify(scoresList));
+    }
+
+    function showLeaderboardScreen() {
+      initAudio();
+      playClickSound();
+      
+      // Save active screen to go back safely
+      const loginScr = document.getElementById('screen-login');
+      const dashScr = document.getElementById('screen-dashboard');
+      const gameScr = document.getElementById('screen-game');
+      const resScr = document.getElementById('screen-result');
+
+      // Hide all but Board
+      loginScr.classList.add('hidden');
+      dashScr.classList.add('hidden');
+      gameScr.classList.add('hidden');
+      resScr.classList.add('hidden');
+
+      document.getElementById('screen-leaderboard').classList.remove('hidden');
+
+      // Populate Board list
+      const listElement = document.getElementById('leaderboard-list');
+      listElement.innerHTML = "";
+
+      let list = [];
+      const saved = localStorage.getItem('christian_quiz_leaderboard_data');
+      if (saved) {
+        list = JSON.parse(saved);
+      }
+
+      // If empty, put default child records
+      if (list.length === 0) {
+        list = [
+          { name: "Alisha", avatar: "👧", level: "Social Virtues", score: 100, date: "10/06/2026" },
+          { name: "Danish", avatar: "🧒", level: "Human Nature & Purpose", score: 90, date: "11/06/2026" },
+          { name: "Sarah", avatar: "🕊️", level: "Personal Virtue", score: 80, date: "09/06/2026" }
+        ];
+        localStorage.setItem('christian_quiz_leaderboard_data', JSON.stringify(list));
+      }
+
+      list.forEach((item, idx) => {
+        let rankBadge = `${idx + 1}`;
+        if (idx === 0) rankBadge = "🥇";
+        else if (idx === 1) rankBadge = "🥈";
+        else if (idx === 2) rankBadge = "🥉";
+
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between p-3 rounded-xl bg-white border-2 border-sky-100 hover:border-sky-300 transition-all shadow-sm";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-lg font-black w-8 text-center">${rankBadge}</span>
+            <span class="text-2xl">${item.avatar}</span>
+            <div>
+              <span class="block font-black text-sky-950 text-sm md:text-base">${item.name}</span>
+              <span class="block text-[10px] font-bold text-slate-400">${item.level}</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="block font-black text-rose-600 text-sm md:text-base">${item.score} PTS</span>
+            <span class="block text-[9px] text-slate-400">${item.date}</span>
+          </div>
+        `;
+        listElement.appendChild(row);
+      });
+    }
+
+    function closeLeaderboard() {
+      playClickSound();
+      document.getElementById('screen-leaderboard').classList.add('hidden');
+      // If player already logged in, show dashboard, otherwise login screen
+      if (currentPlayer.name !== "Adventurer") {
+        showDashboardScreen();
+      } else {
+        document.getElementById('screen-login').classList.remove('hidden');
+      }
+    }
+
+    function clearLeaderboard() {
+      const verify = confirm("Adakah anda mahu memadam semua rekod permainan?\n(Do you want to clear all game highscore records?)");
+      if (verify) {
+        localStorage.removeItem('christian_quiz_leaderboard_data');
+        playWrongSound();
+        showLeaderboardScreen();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // CANVAS PARTICLE ENGINE (Fireworks & Ribbons on Correct Answers)
+    // -------------------------------------------------------------
+    let canvas, ctx;
+    let particles = [];
+
+    function setupCanvas() {
+      canvas = document.getElementById('celebration-canvas');
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      requestAnimationFrame(updateCanvasParticles);
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 4;
+        this.speedX = (Math.random() - 0.5) * 12;
+        this.speedY = (Math.random() - 0.7) * 16 - 4; // Spurt high
+        this.gravity = 0.35;
+        this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        this.opacity = 1;
+        this.shape = Math.random() > 0.5 ? 'circle' : 'ribbon';
+        this.angle = Math.random() * Math.PI * 2;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+      }
+
+      update() {
+        this.speedY += this.gravity;
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.angle += this.rotationSpeed;
+        this.opacity -= 0.015;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+        
+        if (this.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Render a playful ribbon strip
+          ctx.fillRect(-this.size, -this.size / 3, this.size * 2, this.size / 1.5);
+        }
+        ctx.restore();
+      }
+    }
+
+    function triggerConfetti(count) {
+      const bottomY = window.innerHeight;
+
+      // Burst from left and right corners representing kids top show elements
+      for (let i = 0; i < count / 2; i++) {
+        particles.push(new Particle(50, bottomY - 50));
+        particles.push(new Particle(window.innerWidth - 50, bottomY - 50));
+      }
+    }
+
+    function updateCanvasParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.update();
+        if (p.opacity <= 0) {
+          particles.splice(i, 1);
+        } else {
+          p.draw();
+        }
+      }
+      requestAnimationFrame(updateCanvasParticles);
+    }
+  </script>
+</body>
+</html>
